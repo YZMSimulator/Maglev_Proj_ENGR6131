@@ -1,0 +1,86 @@
+% !TEX root = ../main.tex
+\section{Methodology}
+\label{sec:method}
+% Describe HOW, not results. Keep each subsection short: the method, the
+% equations it rests on, and why you chose it. Results go in Sections 5-7.
+
+\subsection{Linearization about the operating point}
+\label{sec:method-linearization}
+Each magnet obeys a second-order equation of motion, so the system is described by four state variables: the position and velocity of each magnet. These states were chosen because they have a direct physical meaning, and because the positions are exactly what the laser sensors measure, which keeps the output equation simple. The nonlinear model was linearized about the operating point using a first-order Taylor expansion of the magnetic force terms. All variables are expressed as deviations from the operating point ($\delta x = x - x_0$, $\delta u = u - u_0$), and only first-order terms are kept. The equilibrium inputs $u_{10}$ and $u_{20}$ were obtained by setting both accelerations to zero. Since the force constants give forces in newtons with positions in centimetres, the accelerations were scaled by $100/m$ to obtain consistent units of cm/s$^2$. The full derivation is given in Appendix~\ref{app:linearization}.
+
+The nonlinear model \eqref{eq:eom1}--\eqref{eq:forces} is linearized with a
+first-order Taylor expansion about the operating point~\cite{brogan}:
+\begin{equation}
+  \dev{\dot{\vx}} = \left.\frac{\partial \mathbf{f}}{\partial \vx}\right|_{0} \dev{\vx}
+                  + \left.\frac{\partial \mathbf{f}}{\partial \vu}\right|_{0} \dev{\vu}.
+\end{equation}
+
+\subsection{Analysis tools}
+\label{sec:method-analysis}
+The linear model was analyzed with standard state-space and frequency-domain tools. The transfer matrix $\mG(s) = \mC(s\mI - \mA)^{-1}\mB + \mD$ gives the poles, which determine stability, and the relative size of the off-diagonal terms, which measures the coupling between the two magnets. The rank of the controllability matrix shows whether the coil inputs can drive all four states, and the rank of the observability matrix shows whether the measured positions are enough to reconstruct all states, including the unmeasured velocities. The system was also written in three canonical forms, each with a specific purpose: the controllable canonical form is the basis for pole placement, the observable canonical form is its dual and is used for observer design, and the Jordan (modal) form separates the system into its individual modes, showing directly which mode is unstable and which oscillates. Finally, the open-loop impulse and step responses, the Bode plot and the root locus were used to characterize the uncontrolled behaviour and to assess whether proportional feedback alone could stabilize the system. The Bode plot is the open-loop system frequency response. The root locus helps illuminate where the closed loop poles will go once gain $K$ is ready to be applied.
+
+\subsection{MIMO vs.\ channel-wise (SISO) treatment}
+\label{sec:method-mimo}
+Although the system has two inputs and two outputs, the coupling between the magnets is very weak at this operating point. The coupling term in A is about $7 \times 10^{-5}$ times the main stiffness terms ($R/P \approx 0.0332/478.62$). The off-diagonal entries of the transfer matrix are roughly thirty times smaller than the diagonal gain before being divided by the large characteristic polynomial, and the cross terms in the eigenvectors are of order $10^{-5}$. The system can therefore be treated as two independent single-input single-output channels, $G_1(s) = 0.1117/(s^2 + 478.62)$ for magnet 1 and $G_2(s) = 0.1117/(s^2 - 478.45)$ for magnet 2, and the controllers were designed channel by channel. The full coupled MIMO model was still used for the modelling, the transfer matrix, the canonical forms and the rank tests, and all final closed-loop simulations were run on the full four-state model to confirm that neglecting the coupling did not affect performance.
+
+\subsection{Classical design approach}
+\label{sec:method-classical}
+The classical controller is a PID controller, chosen because the root locus shows that a gain alone cannot stabilize the system: the derivative term adds the left-half-plane zero needed to stabilize magnet 2, and the integral term gives zero steady-state error. The gains were computed with the MATLAB pidtune function, which targets a 60\textdegree{} phase margin and accepts open-loop unstable plants, and a prefilter was added on the reference path to limit the overshoot caused by the controller zeros. The response time was adjusted until the step response met the overshoot, settling-time and steady-state specifications. Apart from the phase margin built into pidtune, the design was intentionally limited to the transient and steady-state specifications; control effort, robustness to parameter changes and noise were not design targets, and are assessed separately in Sections~\ref{sec:classical-effort}, \ref{sec:classical-robustness} and~\ref{sec:discussion}. The final design was checked with the closed-loop poles and the step response.
+
+\filbreak
+\subsection{Modern (state-space) design approach}
+\label{sec:method-modern}
+\noindent\begin{minipage}{\linewidth}
+  \centering
+  \captionof{table}{Modern (state-space) design approach.}
+  \label{tab:modern-design}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Item & Choice & Value / detail \\
+    \midrule
+    Control law & Full state feedback with reference gain & $u = -Kx + N \cdot r$ \\
+    Pole placement method & Ackermann (\texttt{acker}), per magnet on the decoupled 2-state models & Verified on the full 4-state coupled plant (\texttt{isstable} = 1) \\
+    Desired poles & $\zeta = 0.7$, $\omega_n = \sqrt{P} \approx 21.9$ rad/s (plant's natural frequency) & $-15.3 \pm j15.6$ \\
+    Predicted vs measured & OS $\approx$ 4.6\% ($\zeta$ formula); $T_s \approx 4/\sigma \approx 0.26$ s & Measured: OS = 4.6\%, $T_s$ = 0.273 s (both magnets) \\
+    Gains & $K$ per magnet (\texttt{acker}, matches hand derivation) & Magnet 1: [$\approx 0$, 274.2] $\cdot$ Magnet 2: [8567.7, 274.2] \\
+    Reference tracking & Reference gain (feedforward), not integral action & $N = \omega_n^2/b \approx 4284.6$ (both magnets) \\
+    Full-order observer & Designed by duality: $L = \mathtt{acker}(A^{\mathsf T}, C^{\mathsf T}, \text{poles})^{\mathsf T}$ & Poles $-35$, $-40$ ($\approx 2.5\times$ faster than controller) \\
+    Reduced-order observer & Estimates velocity only (position measured) & $K_e = 40$ (single pole at $-40$) \\
+    Separation principle & Shown in simulation (Task 13), cited from the notes & After convergence ($\sim$0.15 s) response matches state feedback \\
+    Equivalent compensator (Task 14) & $G_c(s) = K(sI - A + BK + LC)^{-1}L$ & $1.16\times10^{6}(s + 22.4)/(s^2 + 105.6s + 4654)$: lead compensator, no integrator \\
+    \bottomrule
+  \end{tabularx}
+\end{minipage}
+
+
+\filbreak
+\subsection{Simulation setup}
+\label{sec:method-simulation}
+\noindent\begin{minipage}{\linewidth}
+  \centering
+  \captionof{table}{Simulation setup.}
+  \label{tab:sim-setup}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Item & Choice & Value / detail \\
+    \midrule
+    Software & MATLAB & R2023a (9.14) \\
+    Toolbox & Control System Toolbox & v10.13 (\texttt{acker}, \texttt{pidtune}, \texttt{lsim}, \texttt{margin}) \\
+    Simulink & Not used & The graphical editor was impractical over the remote SSH session; loop diagrams drawn in TikZ instead \\
+    Loop diagrams & Block diagrams drawn in LaTeX (TikZ) & Classical, state-feedback, observer-based loops \\
+    Simulation method & \texttt{lsim} (exact discretization of the LTI model, zero-order-hold input) & No ODE solver selection needed \\
+    Step size & Fixed & 1 ms (0.5 ms for smoothness comparison) \\
+    Plant model & Linear only (all simulations) & Limitation: nonlinear force law and coil dynamics not simulated \\
+    Step input & Both magnets & 0.5 cm \\
+    Square wave & 0 $\rightarrow$ 0.5 cm & Period 1 s \\
+    Sinusoid & Amplitude 0.5 cm & Period 0.5 s (2 Hz) \\
+    Initial conditions (Tasks 4, 11--12) & $x_0 = [y_1, \dot{y}_1, y_2, \dot{y}_2]$ & [0.1, 0, $-0.1$, 0] (cm, cm/s) \\
+    Noise model & White Gaussian on position measurements & $\sigma = 0.01$ cm, fixed seed \texttt{rng(0)} \\
+    Parameter uncertainty & Mass $\pm$10\% (inertia only; equilibrium forces held fixed) & PID only --- state feedback not tested \\
+    \bottomrule
+  \end{tabularx}
+\end{minipage}
+
+\FloatBarrier

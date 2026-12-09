@@ -1,0 +1,195 @@
+% !TEX root = ../main.tex
+\section{System Modeling and Analysis}
+\label{sec:modeling}
+% Tasks 1-5. Main body = key results and interpretation.
+% Long algebra goes in Appendices A-D.
+
+% ------------------------------------------------------------
+\subsection[State and output equations]{State and output equations \hfill\tasktag{1}}
+\label{sec:state-eqs}
+Each magnet obeys a second-order equation of motion, so the linearized system is described by four state variables: the position and velocity of each magnet. All variables are defined as deviations from the operating point ($y_{10} = 2$\,cm, $y_{20} = -2$\,cm, $u_{10} \approx 8783$, $u_{20} \approx 8781$):
+\begin{itemize}[nosep]
+  \item $x_1 = y_1 - y_{10}$: position deviation of magnet 1 (cm)
+  \item $x_2 = \dot{y}_1$: velocity of magnet 1 (cm/s)
+  \item $x_3 = y_2 - y_{20}$: position deviation of magnet 2 (cm)
+  \item $x_4 = \dot{y}_2$: velocity of magnet 2 (cm/s)
+\end{itemize}
+The inputs are the deviations of the coil commands from their equilibrium values, $u_1 - u_{10}$ and $u_2 - u_{20}$. The outputs are the two magnet positions measured by the laser sensors.
+
+The linearized state and output equations are:
+\begin{align}
+  \dot{x}_1 &= x_2 \nonumber\\
+  \dot{x}_2 &= -478.62\, x_1 + 0.0332\, x_3 + 0.1117\, u_1 \nonumber\\
+  \dot{x}_3 &= x_4 \nonumber\\
+  \dot{x}_4 &= 0.0332\, x_1 + 478.45\, x_3 + 0.1117\, u_2 \nonumber\\
+  y_1 &= x_1, \qquad y_2 = x_3
+  \label{eq:lin-eqs}
+\end{align}
+In matrix form, $\dot{\vx} = \mA\vx + \mB\vu$ and $\vy = \mC\vx + \mD\vu$, where:
+\begin{equation}
+  \mA = \begin{bmatrix}
+     0       & 1 & 0      & 0 \\
+    -478.62  & 0 & 0.0332 & 0 \\
+     0       & 0 & 0      & 1 \\
+     0.0332  & 0 & 478.45 & 0
+  \end{bmatrix}, \quad
+  \mB = \begin{bmatrix}
+    0 & 0 \\ 0.1117 & 0 \\ 0 & 0 \\ 0 & 0.1117
+  \end{bmatrix}, \quad
+  \mC = \begin{bmatrix}
+    1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0
+  \end{bmatrix}, \quad
+  \mD = \begin{bmatrix}
+    0 & 0 \\ 0 & 0
+  \end{bmatrix}
+  \label{eq:ss-model}
+\end{equation}
+With $-P = -478.62$, $-Q = 478.45$, $R = 0.0332$, $b_2 = b_4 = 0.1117$.
+
+
+The state vector consists of the deviations of each magnet from its operating point: $x_1$ and $x_3$ are the position deviations of magnets 1 and 2 (in cm), and $x_2$ and $x_4$ are their velocities (in cm/s). The inputs are the deviations of the coil commands from their equilibrium values, and the outputs are the two measured positions, so $\mC$ simply selects $x_1$ and $x_3$, and $\mD = 0$ because the coil command does not reach the position instantaneously. The matrix $\mA$ has a nearly block-diagonal structure, with one $2 \times 2$ block per magnet. The two blocks differ only in the sign of the stiffness term: $-478.62$ for magnet 1, which is a restoring force because Coil 1 repels the magnet, and $+478.45$ for magnet 2, which is a destabilizing force because the attraction of Coil 2 grows as the magnet approaches it. The only terms linking the two blocks are the coupling terms $R = 0.0332$, which come from the magnet-to-magnet repulsion. Each input enters only its own magnet's acceleration, with the same gain $b_2 = b_4 = 0.1117$.
+
+% ------------------------------------------------------------
+\subsection[Open-loop transfer matrix]{Open-loop transfer matrix \hfill\tasktag{2}}
+\label{sec:tf-matrix}
+\begin{equation}
+  \mG(s) = \mC(s\mI - \mA)^{-1}\mB + \mD
+\end{equation}
+\begin{equation}
+  \mG(s) = \frac{1}{\Delta(s)}
+  \begin{bmatrix}
+    0.1117\,(s^2 - 478.45) & 0.00371 \\
+    0.00371                & 0.1117\,(s^2 + 478.62)
+  \end{bmatrix}
+  \label{eq:G}
+\end{equation}
+\begin{equation}
+  \Delta(s) = \det(s\mI - \mA) = s^4 + 0.17\, s^2 - 228\,995.7
+\end{equation}
+Poles: $s = \pm j21.88$ rad/s (magnet 1), \quad $s = \pm 21.87$ rad/s (magnet 2)
+
+Decoupled channels: \quad $G_{11}(s) \approx \dfrac{0.1117}{s^2 + 478.62}$ \qquad $G_{22}(s) \approx \dfrac{0.1117}{s^2 - 478.45}$
+
+The characteristic polynomial, $\Delta(s) = s^4 + 0.17s^2 - 228\,995.7$, has roots at $s = \pm j21.88$ rad/s and $s = \pm 21.87$ rad/s. The imaginary pair belongs to magnet 1 and corresponds to an undamped oscillation at about 3.5 Hz. The real pair belongs to magnet 2, and its positive root at $s = +21.87$ lies in the right half-plane, so the open-loop system is unstable. The diagonal entries $G_{11}$ and $G_{22}$ each have a pair of zeros that almost exactly cancel the poles of the other magnet, so $G_{11} \approx 0.1117/(s^2 + 478.62)$ and $G_{22} \approx 0.1117/(s^2 - 478.45)$. The off-diagonal entries have a numerator of only 0.00371, compared with 0.1117 on the diagonal, and are further divided by the large $\Delta(s)$. The coupling between the magnets is therefore negligible.
+
+% ------------------------------------------------------------
+\subsection[Canonical forms]{Canonical forms \hfill\tasktag{3}}
+\label{sec:canonical}
+
+\subsubsection{Controllability and observability}
+\label{sec:ctrb-obsv}
+\begin{equation*}
+  C_x = [\,\mB \ \ \mA\mB \ \ \mA^2\mB \ \ \mA^3\mB\,], \qquad \operatorname{rank}(C_x) = 4
+\end{equation*}
+\begin{equation*}
+  O_x = \begin{bmatrix} \mC \\ \mC\mA \\ \mC\mA^2 \\ \mC\mA^3 \end{bmatrix}, \qquad \operatorname{rank}(O_x) = 4
+\end{equation*}
+With both inputs, the controllability matrix has full rank 4, so the system is controllable. With both outputs, the observability matrix also has rank 4, so the system is observable: the velocities can be reconstructed from the position measurements alone. Both matrices are well conditioned.
+
+\subsubsection{Controllable canonical form}
+\label{sec:ccf}
+Since the system has two inputs, the multivariable (Luenberger) controllable form was used. The columns $\mathbf{b}_1$, $\mA\mathbf{b}_1$, $\mathbf{b}_2$, $\mA\mathbf{b}_2$ were selected from $C_x$, and the transformation built from the last row of each input block of the inverse gives $T = 0.1117 \cdot I$. The resulting form keeps $\mA$ unchanged, including the coupling terms, while $B_c$ has a single 1 at the end of each block and $C_c$ contains the gain 0.1117. Each block is the controllable form of one magnet channel, which is the form used for pole placement in Task 10. This shows that the model from Task 1 was already almost in controllable form: the transformation only moves the input gain from $\mB$ to $\mC$.
+
+\begin{equation*}
+  A_c = \mA, \qquad
+  B_c = \begin{bmatrix} 0 & 0 \\ 1 & 0 \\ 0 & 0 \\ 0 & 1 \end{bmatrix}, \qquad
+  C_c = \begin{bmatrix} 0.1117 & 0 & 0 & 0 \\ 0 & 0 & 0.1117 & 0 \end{bmatrix}
+\end{equation*}
+Derivation: Appendix~\ref{app:ccf-ocf}.
+
+\subsubsection{Observable canonical form}
+\label{sec:ocf}
+The observable canonical form is the dual of the controllable form. It was obtained by applying the same procedure to $(\mA^{\mathsf T}, \mC^{\mathsf T})$ and transposing the result. Here the observability matrix of the Task 1 model is the identity, so the transformation is a simple permutation that swaps the position and velocity of each magnet. In the resulting form, the characteristic coefficients and the coupling terms appear in the columns of $A_o$ rather than its rows, $B_o$ carries the input gain 0.1117, and $C_o$ has a single 1 at the end of each block. This structure makes the observer gain easy to compute, and it is the form used for observer design.
+
+\begin{equation*}
+  A_o = \begin{bmatrix} 0 & -478.62 & 0 & 0.0332 \\ 1 & 0 & 0 & 0 \\ 0 & 0.0332 & 0 & 478.45 \\ 0 & 0 & 1 & 0 \end{bmatrix}, \quad
+  B_o = \begin{bmatrix} 0.1117 & 0 \\ 0 & 0 \\ 0 & 0.1117 \\ 0 & 0 \end{bmatrix}, \quad
+  C_o = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}
+\end{equation*}
+Derivation: Appendix~\ref{app:ccf-ocf}.
+
+\subsubsection{Jordan canonical form and modal interpretation}
+\label{sec:jcf}
+The eigenvalues of $\mA$ are $\lambda = \pm j21.88$ rad/s and $\lambda = \pm 21.87$ rad/s. They are distinct, so $\mA$ is diagonalizable, and the Jordan form has no off-diagonal Jordan blocks. To avoid complex numbers, the real block form was used: the eigenvectors of the complex pair are replaced by their real and imaginary parts, which turns that pair into a $2 \times 2$ rotation block. Using the transformation $T$ built from the eigenvectors (Appendix~\ref{app:jcf}), the Jordan form $A_J = T^{-1}\mA T$, $B_J = T^{-1}\mB$, $C_J = \mC T$ is given below.
+
+Each mode has a clear physical meaning. The complex pair $\pm j21.88$ is magnet 1's undamped oscillation at 3.5 Hz: lying on the imaginary axis, it neither grows nor decays. The real mode at $+21.87$ is magnet 2's unstable runaway, which grows by a factor of about 9 every 0.1 s, and the mode at $-21.87$ is its stable counterpart, which decays just as fast. These are exactly the behaviours seen in the open-loop responses of Section~\ref{sec:ol-responses}.
+
+The rows of $B_J$ show how strongly each input excites each mode. Every mode has a non-zero entry, so every mode can be reached by an input: the system is controllable, as found in~\ref{sec:ctrb-obsv}. The signs of these entries are not physically meaningful, because each eigenvector can be scaled by any non-zero factor, which changes the sign and size of its row in $B_J$; only their relative size matters. Each mode is excited almost entirely by its own coil (entries of about 0.0026--0.0051), while the other coil contributes only about $10^{-7}$, some $10^4$ times less. Likewise, the columns of $C_J$ show that each mode is seen almost entirely by its own sensor (entry 1), with a cross term of only $3.5 \times 10^{-5}$. Every mode therefore appears in the outputs, so the system is observable, and the near-zero cross terms confirm that the two magnets are practically decoupled.
+
+{\small\setlength{\arraycolsep}{4pt}
+\begin{gather*}
+  A_J = \begin{bmatrix} 0 & 21.88 & 0 & 0 \\ -21.88 & 0 & 0 & 0 \\ 0 & 0 & 21.87 & 0 \\ 0 & 0 & 0 & -21.87 \end{bmatrix}, \qquad
+  B_J = \begin{bmatrix} 0 & 0 \\ 5.106\times10^{-3} & -1.8\times10^{-7} \\ 8.9\times10^{-8} & 2.553\times10^{-3} \\ -8.9\times10^{-8} & -2.553\times10^{-3} \end{bmatrix}, \\
+  C_J = \begin{bmatrix} 1 & 0 & 3.47\times10^{-5} & 3.47\times10^{-5} \\ -3.47\times10^{-5} & 0 & 1 & 1 \end{bmatrix}
+\end{gather*}}
+
+
+% ------------------------------------------------------------
+\subsection[Open-loop impulse and step responses]{Open-loop impulse and step responses \hfill\tasktag{4}}
+\label{sec:ol-responses}
+\plotfig[0.6\linewidth]{fig_t4_step.pdf}{Open-loop step response, from rest.}{fig:ol-step}
+\plotfig[0.6\linewidth]{fig_t4_initial.pdf}{Open-loop zero-input response from $x_0 = [0.1,\ 0,\ -0.1,\ 0]$.}{fig:ol-zir}
+
+
+The open-loop responses were computed for a unit step and a unit impulse on each coil, starting from rest (Figures~\ref{fig:ol-step} and~\ref{fig:ol-impulse}), and for the initial condition $x_0 = [0.1\text{ cm}, 0, -0.1\text{ cm}, 0]$ with no input (Figure~\ref{fig:ol-zir}). By linearity, the response to an input with non-zero initial conditions is simply the sum of these two parts. (Steps with $x_0$ on each coil: Figures~\ref{fig:ol-step-ic-u1} and~\ref{fig:ol-step-ic-u2}, Appendix~\ref{app:plots}.)
+
+Magnet 1 oscillates indefinitely at 21.88 rad/s, with a period of about 0.29 s. Its impulse response is a sine wave of constant amplitude, its step response oscillates between 0 and $4.7 \times 10^{-4}$ cm without settling, and from its initial offset it keeps oscillating between $+0.1$ and $-0.1$ cm. This is the behaviour of the two modes at $\lambda = \pm j21.88$ identified in~\ref{sec:jcf}: lying on the imaginary axis, they neither grow nor decay.
+
+Magnet 2 diverges exponentially. Its impulse and step responses grow without bound, and from an offset of only $-0.1$ cm, with no input at all, it moves away to about $-35$ cm after 0.3 s, growing by a factor of about 9 every 0.1 s. This is the effect of the unstable mode at $\lambda = +21.87$ in~\ref{sec:jcf}, which dominates the response; the stable mode at $-21.87$ decays quickly and is not visible. In practice the magnet would reach its mechanical limit within a few millimetres, and the linear model would no longer be valid well before the values shown.
+
+The cross responses ($u_1 \rightarrow y_2$ and $u_2 \rightarrow y_1$) are practically zero, which confirms that each coil moves only its own magnet. The open-loop system cannot hold either magnet at its operating point: magnet 1 never settles and magnet 2 escapes even without any input, so feedback control is required.
+
+% ------------------------------------------------------------
+\subsection[Bode plot and root locus]{Bode plot and root locus \hfill\tasktag{5}}
+\label{sec:bode-rlocus}
+The Bode plot shows the open-loop frequency response, while the root locus shows where the closed-loop poles move as a proportional gain $K$ is applied.
+
+\paragraph{The Bode plot}
+At low frequency, both channels have the same magnitude of about $-70$ dB, because both magnets have the same input gain and nearly the same stiffness. $G_{11}$ shows a sharp peak at 21.9 rad/s, matching its poles on the imaginary axis. This is an undamped resonance: a sinusoidal input at that frequency would make the oscillation grow without limit, and once excited, magnet 1 keeps oscillating forever because there is no damping to make it decay. $G_{22}$ has no resonance peak and its phase stays at $-180^\circ$, but its positive real pole makes it far more dangerous: any disturbance makes magnet 2 run away. This runaway growth is not visible on the Bode plot, which only shows how the system responds to steady sine waves. So although magnet 1 appears to be the troublemaker because of its resonance spike, magnet 2 is the real danger, and this is not obvious from the Bode plot alone. For the same reason, gain and phase margins cannot be read from this open-loop plot. The narrow feature of $G_{22}$ at 21.9 rad/s is not a resonance: it comes from zeros that almost cancel the poles of magnet 1. The pole map confirms the four open-loop poles, at $\pm j21.88$ rad/s and $\pm 21.87$ rad/s.
+
+\plotfig[0.6\linewidth]{fig_t5_bode.pdf}{Bode plot}{fig:ol-bode}
+
+\paragraph{Root locus}
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_t5_rlocus_G11.pdf}
+    \caption{$G_{11}$ (magnet 1).}
+    \label{fig:ol-rlocus-g11}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_t5_rlocus_G22.pdf}
+    \caption{$G_{22}$ (magnet 2).}
+    \label{fig:ol-rlocus-g22}
+  \end{subfigure}
+  \caption{Root loci of the uncompensated channels.}
+  \label{fig:ol-rlocus}
+\end{figure}
+
+For $G_{11}$ (magnet 1), the branches start at $\pm j21.9$ and, as $K$ grows, move further along the $j\omega$ axis. The oscillation becomes faster but never gains any damping, so magnet 1 keeps oscillating for any gain. For $G_{22}$ (magnet 2), the stable (blue) and unstable (cyan) poles move toward each other along the real axis until they meet at the origin. This happens at $K \approx 4283$, when the feedback stiffness exactly cancels the negative magnetic stiffness of magnet 2. Beyond this point, the poles move in opposite directions along the $j\omega$ axis. Simply put, below $K \approx 4283$ magnet 2 runs away, and above it magnet 2 oscillates forever with $\zeta = 0$. In $G_{11}$, the unstable pole of magnet 2 is almost cancelled by a zero, so a loop closed only around magnet 1 would leave magnet 2 unstable; each magnet therefore needs its own controller. No gain moves all the poles into the left half-plane, so the controller must add a left-half-plane zero, which motivates the PID design.
+
+\noindent\begin{minipage}{\linewidth}
+  \centering
+  \captionof{table}{Open-loop properties of the linearized plant.}
+  \label{tab:open-loop}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Property & Magnet 1 & Magnet 2 \\
+    \midrule
+    Effective stiffness ($\div m$) & $P = +478.6\ \text{s}^{-2}$ & $Q = -478.5\ \text{s}^{-2}$ \\
+    Open-loop poles & $\pm j21.88$ & $\pm 21.87$ \\
+    Behaviour & Undamped oscillation (marginally stable), 3.5 Hz & Unstable: $+21.87$ grows with time constant $\approx 46$ ms \\
+    Input gain & $b_2 = 0.1117$ & $b_4 = 0.1117$ \\
+    DC gain of own channel & $\approx 2.3\times10^{-4}$ ($\approx -73$ dB) & $\approx 2.3\times10^{-4}$ ($\approx -73$ dB) \\
+    Bode feature & Sharp resonance peak at 21.9 rad/s & Smooth corner at 21.9 rad/s (no peak) \\
+    Proportional gain alone & Cannot add damping ($\zeta = 0$ for all $K$) & Unstable below $K \approx 4{,}283$; undamped above \\
+    Coupling & $R = 0.0332$, so $R/|Q| \approx 7\times10^{-5}$ (near pole-zero cancellations in each channel) & (same) \\
+    Controllable / observable & Yes / Yes & Yes / Yes \\
+    \bottomrule
+  \end{tabularx}
+\end{minipage}
+\medskip
+\FloatBarrier

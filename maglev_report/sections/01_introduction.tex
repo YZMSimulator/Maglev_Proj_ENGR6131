@@ -1,0 +1,76 @@
+% !TEX root = ../main.tex
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Background: magnetic levitation and the Model 730 apparatus}
+\label{sec:intro-background}
+% What maglev is, where it is used, and why it is a classic control benchmark
+% (inherently unstable, nonlinear force law). Then describe the Model 730:
+% two magnets on a glass rod, two drive coils, laser position sensors.
+Magnetic levitation is the suspension of an object using magnetic forces alone, with no mechanical contact. Because it removes friction and wear, the principle is used in a range of engineering applications, including high-speed maglev trains, active magnetic bearings for turbines and flywheels, vibration isolation platforms, and contactless suspension of models in wind tunnels. In all of these, the levitated object must be held at a precise position despite disturbances, which makes feedback control essential.
+
+Magnetic levitation is also a classic benchmark problem in control engineering, for three main reasons. First, an attractive magnetic suspension is inherently unstable: as the object moves closer to the magnet, the force pulling it grows, so any small disturbance makes it either fall or snap toward the coil. Second, the magnetic force varies with a high inverse power of distance, so the dynamics are strongly nonlinear and a linear model is only valid near a chosen operating point. Third, the dynamics are fast, so the controller must react within fractions of a second. Together, these features make the system a demanding test for both classical and modern control design methods.
+
+This project studies the ECP Model 730 magnetic levitation apparatus~\cite{ecp730}. It consists of two permanent ring magnets that slide along a vertical glass guide rod, which constrains them to vertical motion. A drive coil at each end of the rod generates the levitating force: the lower coil repels the first magnet upward, and the upper coil attracts the second magnet upward. Two laser sensors measure the magnet positions, and a DSP-based controller computes the coil commands in real time. Because the two magnets also repel each other, the apparatus can be operated as a coupled two-input, two-output system, which is the configuration considered in this report.
+
+\plotfig[0.5\linewidth]{apparatus.png}%
+  {The ECP Model 730 magnetic levitation apparatus~\cite{ecp730}.}%
+  {fig:apparatus}
+
+\subsection{Objectives and scope}
+\label{sec:intro-objectives}
+The objectives of this project are to:
+\begin{enumerate}[nosep]
+  \item derive and analyze a linear state-space model of the system about a
+        fixed operating point;
+  \item design a classical (lead-lag / PID) controller that meets
+        transient and steady-state specifications;
+  \item design a state-feedback controller with full- and reduced-order
+        observers for the same specifications;
+  \item compare both approaches through simulation and recommend a design.
+\end{enumerate}
+
+The study is carried out entirely in simulation, using MATLAB; no experiments were performed on the physical apparatus. The analysis is based on the simplified model given in the project description, which neglects viscous friction and the force of each coil on the opposite magnet, and uses a magnetic force exponent of $N = 4$. The model is linearized about a single operating point ($y_1 = 2$\,cm, $y_2 = -2$\,cm, coil spacing 12\,cm), and all controllers are designed on this linear model, so the results apply to small motions around that point. Since the coupling between the magnets is very weak at this operating point, the controllers are designed channel by channel, while the full coupled model is kept for analysis and for verifying the closed-loop responses. Large-amplitude motion, gain scheduling across operating points, coil electrical dynamics and hardware validation are outside the scope of this project, and are discussed as limitations and future work in Sections~\ref{sec:disc-limitations} and~\ref{sec:conclusion}.
+
+\subsection{Report organization}
+\label{sec:intro-organization}
+Table~\ref{tab:task-map} maps each project task to the section of this
+report that addresses it. Detailed derivations are collected in the
+appendices.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Project tasks and where they are addressed.}
+  \label{tab:task-map}
+  \begin{tabularx}{\linewidth}{@{}cXl@{}}
+    \toprule
+    Task & Description & Section \\
+    \midrule
+    1  & State and output equations from input--output equations & \ref{sec:state-eqs}, App.~\ref{app:linearization} \\
+    2  & Open-loop transfer function (matrix) & \ref{sec:tf-matrix}, App.~\ref{app:tf} \\
+    3  & Controllable, observable and Jordan canonical forms & \ref{sec:canonical}, App.~\ref{app:ccf-ocf}, \ref{app:jcf} \\
+    4  & Impulse and step responses with arbitrary initial conditions & \ref{sec:ol-responses} \\
+    5  & Bode plot and root locus of the uncompensated system & \ref{sec:bode-rlocus} \\
+    6  & Lead-lag or PID controller design & \ref{sec:classical-design} \\
+    7  & Step, square-wave and sinusoidal responses & \ref{sec:classical-responses} \\
+    8  & Control input signals for Task 7 & \ref{sec:classical-effort} \\
+    9  & Robustness to noise and parameter variation & \ref{sec:classical-robustness} \\
+    10 & Full state-feedback design & \ref{sec:sf-design} \\
+    11 & Closed-loop responses with initial conditions; comparison with Task 7 & \ref{sec:sf-responses} \\
+    12 & Control input signals; comparison with Task 8 & \ref{sec:sf-effort} \\
+    13 & Full-order and reduced-order observers & \ref{sec:observers} \\
+    14 & Observer--controller transfer function & \ref{sec:obs-controller-tf} \\
+    15 & Classical vs.\ modern design: advantages and disadvantages & \ref{sec:disc-comparison} \\
+    16 & Numerical justification through simulation & \ref{sec:disc-numerical} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Section~\ref{sec:problem} states the problem and the model.
+Section~\ref{sec:specs} lists the design specifications, and
+Section~\ref{sec:method} describes the methodology.
+Sections~\ref{sec:modeling}--\ref{sec:ss-design} present the analysis and
+both designs, Section~\ref{sec:results} summarizes the results,
+Section~\ref{sec:discussion} compares the designs, and
+Section~\ref{sec:conclusion} concludes.
+\FloatBarrier

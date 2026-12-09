@@ -1,0 +1,36 @@
+% !TEX root = ../main.tex
+\section{Results Summary}
+\label{sec:results}
+
+\subsection{Key performance metrics}
+\label{sec:results-metrics}
+Table~\ref{tab:results} compares the designs against the specifications
+of Table~\ref{tab:specs}.
+
+% Values from the smoothness, magnet 1 / magnet 2.
+\noindent\begin{minipage}{\linewidth}
+  \centering
+  \captionof{table}{Performance of the classical and state-space designs (magnet 1 / magnet 2).}
+  \label{tab:results}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Metric & Classical (PID + prefilter) & State feedback (full state) & Full-order observer & Reduced-order observer \\
+    \midrule
+    Overshoot & 0\% / 3.6\% & 4.6\% / 4.6\% & $\approx$ SF after convergence & $\approx$ SF after convergence \\
+    Settling (2\%) & 0.197 / 0.120 s & 0.273 / 0.273 s & $\approx$ SF after convergence & $\approx$ SF after convergence \\
+    Steady-state error (step) & 0 (integrator) & 0 (via $N$, exact model) & 0 & 0 \\
+    Peak $|\delta u|/u_0$, 0.5 cm step & 3.2 / 4.5 & 0.25 / 0.28 & -- & -- \\
+    Peak acceleration, clean step & 3.25 / 4.58 g & 0.24 / 0.24 g & -- & -- \\
+    RMS $\delta u/u_0$, noisy step & 2.15 / 2.65 & -- & 0.22 / 0.24 & not tested \\
+    Peak acceleration, noisy step & 9.1 / 9.3 g & -- & 0.24 / 0.24 g & not tested \\
+    Phase margin & $69^\circ$ / $69^\circ$ & -- & -- & -- \\
+    Estimate convergence & -- & -- & $\approx$ 0.15--0.2 s & $\approx$ 0.1 s (starts at 4 cm/s error) \\
+    \bottomrule
+  \end{tabularx}
+\end{minipage}
+\medskip
+
+\plotfig[0.85\linewidth]{fig_t16_step_comparison.pdf}%
+  {PID vs.\ state feedback, clean 0.5 cm step: positions (top) and coil effort $\delta u/u_0$ (bottom).}{fig:step-comparison}
+

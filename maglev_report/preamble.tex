@@ -1,0 +1,120 @@
+% !TEX root = main.tex
+% ============================================================
+% Preamble: packages, layout, macros
+% ============================================================
+
+% ---------- Page layout ----------
+\usepackage[letterpaper, margin=1in]{geometry}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% ---------- Math ----------
+\usepackage{amsmath, amssymb, mathtools}
+\numberwithin{equation}{section}   % equations numbered (5.1), (5.2), ...
+
+% ---------- Units ----------
+\usepackage{siunitx}               % \qty{12}{\centi\metre}, \num{1.2e-4}
+\sisetup{per-mode=symbol}
+
+% ---------- Figures and tables ----------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}              % \toprule \midrule \bottomrule
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{subcaption}            % side-by-side plots
+\usepackage{placeins}              % \FloatBarrier keeps figures inside their section
+\captionsetup{font=small, labelfont=bf}
+\graphicspath{{figures/}}
+
+% ---------- Code listings (Appendix F) ----------
+\usepackage{listings}
+\lstset{
+  language=Matlab,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!70!black},
+  commentstyle=\color{green!45!black},
+  stringstyle=\color{violet},
+  numbers=left, numberstyle=\tiny\color{gray},
+  frame=single, rulecolor=\color{gray!50},
+  breaklines=true, showstringspaces=false,
+  columns=fullflexible
+}
+
+% ---------- Block diagrams (TikZ), from block_diagrams.tex ----------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit}
+\tikzset{
+  block/.style = {draw, rectangle, minimum height=2.4em, minimum width=3.4em,
+                  align=center, inner sep=4pt},
+  sum/.style   = {draw, circle, inner sep=0pt, minimum size=1.3em},
+  dot/.style   = {circle, fill, inner sep=1.2pt},
+  every path/.style = {>=Latex},
+}
+
+% ---------- Links (load last) ----------
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Header / footer ----------
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{ENGR 6131 -- Linear Systems}
+\rhead{Magnetic Levitation (Model 730)}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\cfoot{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ============================================================
+% Notation macros
+% ============================================================
+\newcommand{\vx}{\mathbf{x}}           % state vector
+\newcommand{\vu}{\mathbf{u}}           % input vector
+\newcommand{\vy}{\mathbf{y}}           % output vector
+\newcommand{\mA}{\mathbf{A}}
+\newcommand{\mB}{\mathbf{B}}
+\newcommand{\mC}{\mathbf{C}}
+\newcommand{\mD}{\mathbf{D}}
+\newcommand{\mK}{\mathbf{K}}           % state-feedback gain
+\newcommand{\mL}{\mathbf{L}}           % observer gain
+\newcommand{\mI}{\mathbf{I}}
+\newcommand{\mG}{\mathbf{G}}           % transfer matrix
+\newcommand{\T}{^{\mathsf{T}}}         % transpose: \mA\T
+\newcommand{\Lap}{\mathcal{L}}         % Laplace transform
+\newcommand{\Ctrb}{\mathcal{C}}        % controllability matrix
+\newcommand{\Obsv}{\mathcal{O}}        % observability matrix
+\newcommand{\ddt}[1]{\frac{d #1}{dt}}
+\newcommand{\op}[1]{\bar{#1}}           % operating-point value, e.g. \op{u_1} gives u-bar_1
+\newcommand{\dev}[1]{\delta #1}        % small deviation, e.g. \dev{y_1}
+
+% ============================================================
+% Drafting helpers -- delete or neutralize before submitting
+% ============================================================
+% Red placeholder text that is impossible to miss in the PDF.
+\newcommand{\TBD}[1]{{\color{red!75!black}\textit{[TBD: #1]}}}
+% Red writing-prompt list: \begin{prompts} \item \prompt{Label}{what to cover} \end{prompts}
+\newenvironment{prompts}{\par\raggedright\color{red!75!black}\itshape
+  \begin{itemize}[nosep, leftmargin=1.5em]}{\end{itemize}\par}
+\newcommand{\prompt}[2]{\textbf{\upshape #1.} #2}
+% Uncomment the next lines to hide every \TBD and prompt list in a final build:
+% \renewcommand{\TBD}[1]{}
+% \RenewDocumentEnvironment{prompts}{+b}{}{}
+
+% Small grey tag naming the project task a section answers.
+\newcommand{\tasktag}[1]{{\normalfont\small\color{gray}(Task #1)}}
+
+% Figure that compiles even before the plot exists:
+%   \plotfig[width]{file.pdf}{Caption}{fig:label}
+% If figures/file.pdf exists it is included; otherwise a grey box is drawn.
+\newcommand{\plotfig}[4][0.75\linewidth]{%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{figures/#2}%
+      {\includegraphics[width=#1]{#2}}%
+      {\fbox{\parbox[c][0.28\textheight][c]{#1}{\centering\color{gray}\small
+         Placeholder for \texttt{figures/\detokenize{#2}}}}}%
+    \caption{#3}\label{#4}
+  \end{figure}}

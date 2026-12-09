@@ -1,0 +1,67 @@
+% ============================================================
+% ENGR 6131 -- Linear Systems
+% Term Project: Magnetic Levitation System (ECP Model 730)
+%
+% Build: LaTeX Workshop default recipe (latexmk). latexmk runs
+% pdflatex + bibtex as many times as needed for refs and the TOC.
+%
+% Every file under frontmatter/, sections/ and appendices/ starts
+% with "% !TEX root = ../main.tex", so you can save any of them and
+% LaTeX Workshop still builds this file.
+% ============================================================
+\documentclass[11pt]{article}
+\input{preamble}
+
+\begin{document}
+
+% ---------------- Front matter (roman page numbers) ----------------
+\pagenumbering{roman}
+\input{frontmatter/titlepage}
+% \input{frontmatter/abstract}   % abstract skipped (Dec 8); uncomment to restore
+
+\clearpage
+\tableofcontents
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{List of Figures}
+\listoffigures
+\phantomsection
+\addcontentsline{toc}{section}{List of Tables}
+\listoftables
+\clearpage
+\input{frontmatter/nomenclature}
+
+% ---------------- Main body (arabic page numbers) ----------------
+\clearpage
+\pagenumbering{arabic}
+\input{sections/01_introduction}
+\input{sections/02_problem_statement}
+\input{sections/03_design_specifications}
+\input{sections/04_methodology}
+\input{sections/05_modeling_analysis}
+\input{sections/06_classical_design}
+\input{sections/07_state_space_design}
+\input{sections/08_results_summary}
+\input{sections/09_discussion}
+\input{sections/10_conclusion}
+
+% ---------------- References ----------------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+% ---------------- Appendices ----------------
+\clearpage
+\appendix
+\input{appendices/A_linearization}
+\input{appendices/B_transfer_matrix}
+\input{appendices/C_ctrb_obsv_ccf_ocf}
+\input{appendices/D_jordan_form}
+\input{appendices/E_design_calculations}
+\input{appendices/F_matlab_code}
+\input{appendices/G_additional_plots}
+\input{appendices/H_team_note}
+
+\end{document}

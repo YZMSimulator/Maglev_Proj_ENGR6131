@@ -1,0 +1,12 @@
+% !TEX root = ../main.tex
+\section{Conclusion}
+\label{sec:conclusion}
+% One page or less. No new results.
+The objective of this project was to stabilize and control two magnets levitating from their mirrored magnetic forces.
+
+This project started with a non-linear MIMO system. The model was linearized, and analyzed with the canonical forms. A PID was created with a prefilter, and a state feedback pole placement, with observers was created. The systems were simulated in MATLAB to show a comparison between approaches relative to a chosen spec.
+
+The primary finding was that while both approaches met spec, state feedback (the modern approach) uses 13--16$\times$ less peak effort. Under noise, the classical approach experienced 9g of peak acceleration compared to 0.24g. Pole placement was able to predict the overshoot correctly.
+
+The core takeaway is simply that being within spec is not enough. Effort and slew are options to consider in this specific case but mainly as diagnostic tools, not to bloat spec further. The broader context is that scientific intuition is an important tool to both counterbalance against and facilitate between the modelling, simulation, and analysis stages of the design process.
+

@@ -1,0 +1,21 @@
+% !TEX root = ../main.tex
+\section{MATLAB Code}
+\label{app:code}
+% Put .m files in code/ and add one \codefile line per script to list them here.
+\newcommand{\codefile}[2]{%
+  \subsection*{#2}
+  \IfFileExists{code/#1}%
+    {\lstinputlisting{code/#1}}%
+    {\TBD{add code/\detokenize{#1}}}}
+
+The project was built and run on Concordia's ENCS computing servers, using MATLAB R2023a with the Control System Toolbox through an ENCS account over SSH. Because the graphical Simulink editor was impractical over that remote connection, all simulations were scripted (\texttt{lsim}), and the loop block diagrams were drawn separately in \LaTeX{} (TikZ, \texttt{block\_diagrams.tex}; Figures~\ref{fig:bd-classical}, \ref{fig:bd-sf} and~\ref{fig:bd-obs}). For easier viewing, the complete code for every task (model, classical design, state feedback, observers and the smoothness comparison), together with the figure exports, has been uploaded to a GitHub repository:
+\begin{center}
+  \url{https://github.com/YZMSimulator/Maglev_Proj_ENGR6131}
+\end{center}
+The version submitted with this report is tagged \texttt{v1.0-submission}.
+
+The script behind the key finding of Section~\ref{sec:disc-numerical} (Task 16) is listed below. It loads the saved model and controllers, simulates both designs on the full coupled plant with and without sensor noise, exports Figures~\ref{fig:smooth-clean}, \ref{fig:smooth-noisy} and~\ref{fig:smooth-summary}, and prints the metrics of Tables~\ref{tab:smooth-clean} and~\ref{tab:smooth-noisy}.
+
+\codefile{task16_bonus_smoothness.m}{Task 16: smoothness comparison (\texttt{task16\_bonus\_smoothness.m})}
+
+\FloatBarrier

@@ -1,0 +1,48 @@
+% !TEX root = ../main.tex
+\section{Additional Plots}
+\label{app:plots}
+% Supporting figures moved out of the main body (Dec 8 placement pass).
+
+\subsection*{Open-loop responses (Task 4)}
+\plotfig[0.6\linewidth]{fig_t4_impulse.pdf}{Open-loop impulse response, from rest.}{fig:ol-impulse}
+\plotfig[0.6\linewidth]{fig_t4_step_ic_u1.pdf}{Open-loop step on $u_1$ with initial condition $x_0$.}{fig:ol-step-ic-u1}
+\plotfig[0.6\linewidth]{fig_t4_step_ic_u2.pdf}{Open-loop step on $u_2$ with initial condition $x_0$.}{fig:ol-step-ic-u2}
+\FloatBarrier
+
+\subsection*{Open-loop pole map (Task 5)}
+\plotfig[0.6\linewidth]{fig_t5_pzmap.pdf}{Open-loop pole map}{fig:ol-pzmap}
+\FloatBarrier
+
+\subsection*{Classical design (Tasks 6--9)}
+\plotfig[0.6\linewidth]{fig_t6_mimo_step.pdf}%
+  {Closed-loop step, full coupled plant (with prefilter).}{fig:cl-mimo-step}
+\plotfig[0.6\linewidth]{fig_t7_8_sine.pdf}{Closed-loop sine response (PID): position (top) and coil effort (bottom).}{fig:classical-sine}
+\plotfig[0.6\linewidth]{fig_t9_mass_variation.pdf}{Step response with mass variation ($\pm 10\%$).}{fig:classical-uncertainty}
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_t9_margin_magnet1.pdf}
+    \caption{Magnet 1.}
+    \label{fig:margin-m1}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig_t9_margin_magnet2.pdf}
+    \caption{Magnet 2.}
+    \label{fig:margin-m2}
+  \end{subfigure}
+  \caption{Loop Bode plots with gain and phase margins (PID).}
+  \label{fig:classical-margins}
+\end{figure}
+\FloatBarrier
+
+\subsection*{State-space design (Tasks 11--13)}
+\plotfig[0.6\linewidth]{fig_t11_12_square.pdf}{Closed-loop square response (state feedback, $x_0$): position (top) and coil effort (bottom).}{fig:sf-square}
+\plotfig[0.6\linewidth]{fig_t11_12_sine.pdf}{Closed-loop sine response (state feedback, $x_0$): position (top) and coil effort (bottom).}{fig:sf-sine}
+\plotfig[0.8\linewidth]{fig_t13_sine.pdf}{Sine response with full-order and reduced-order observers: positions (top) and velocity estimate errors (bottom).}{fig:obs-sine}
+\FloatBarrier
+
+\subsection*{Smoothness comparison (Task 16)}
+\plotfig[0.8\linewidth]{fig_t16_smoothness_summary.pdf}{Smoothness metrics, PID vs.\ state feedback, clean and noisy step (log scale).}{fig:smooth-summary}
+\FloatBarrier

@@ -1,0 +1,64 @@
+% !TEX root = ../main.tex
+% Manual nomenclature tables (no extra build step needed, unlike the nomencl package).
+% Plain tabulars, so they do not take numbers from the report's Table counter.
+% The P, Q, R, b2, b4 values below are the ones computed in our Nov 21 chat
+% (states in cm, F in N). Confirm against your own linearization before submitting.
+\section*{Nomenclature}
+\addcontentsline{toc}{section}{Nomenclature}
+
+\subsection*{System parameters (given)}
+\begin{tabular}{@{}p{2.2cm}p{8.6cm}l@{}}
+\toprule
+Symbol & Description & Value \\
+\midrule
+$m$     & Mass of each magnet & \qty{120}{\gram} \\
+$g$     & Gravitational acceleration & \qty{9.81}{\metre\per\second\squared} \\
+$N$     & Exponent of magnetic force law & 4 \\
+$a$     & Actuator force constant & 1.65 \\
+$b$     & Actuator force offset & 6.2 \\
+$c$     & Magnet--magnet force constant & 2.69 \\
+$d$     & Magnet--magnet force offset & 4.2 \\
+$y_c$   & Distance between the two drive coils & \qty{12}{\centi\metre} \\
+\bottomrule
+\end{tabular}
+
+\subsection*{Operating point}
+\begin{tabular}{@{}p{2.2cm}p{8.6cm}l@{}}
+\toprule
+Symbol & Description & Value \\
+\midrule
+$\op{y_1}$   & Equilibrium position of magnet 1 & \qty{2}{\centi\metre} \\
+$\op{y_2}$   & Equilibrium position of magnet 2 & \qty{-2}{\centi\metre} \\
+$\op{y_{12}}$ & Magnet separation, $y_c + y_2 - y_1$ & \qty{8}{\centi\metre} \\
+$\op{u_1}, \op{u_2}$ & Equilibrium control inputs & 8783, 8781 \\
+\bottomrule
+\end{tabular}
+
+\subsection*{Linearized-model coefficients}
+\begin{tabular}{@{}p{2.2cm}p{8.6cm}l@{}}
+\toprule
+Symbol & Description & Value \\
+\midrule
+$P$ & Restoring stiffness of magnet 1 (per unit mass) & \qty{478.62}{\per\second\squared} \\
+$Q$ & Net stiffness of magnet 2 (per unit mass; negative $\Rightarrow$ unstable) & \qty{-478.45}{\per\second\squared} \\
+$R$ & Magnet--magnet coupling (per unit mass) & \qty{0.0332}{\per\second\squared} \\
+$b_2,\ b_4$ & Input gains of $u_1$ and $u_2$ & \num{0.1117} (\unit{\centi\metre\per\second\squared} per unit $u$) \\
+\bottomrule
+\end{tabular}
+
+\subsection*{State-space and control notation}
+\begin{tabular}{@{}p{2.2cm}p{12cm}@{}}
+\toprule
+Symbol & Description \\
+\midrule
+$\vx$ & State vector, $\vx = [\,\dev{y_1}\ \ \dev{\dot y_1}\ \ \dev{y_2}\ \ \dev{\dot y_2}\,]\T$ \\
+$\vu$ & Input vector, $\vu = [\,\dev{u_1}\ \ \dev{u_2}\,]\T$ \\
+$\vy$ & Output vector, $\vy = [\,\dev{y_1}\ \ \dev{y_2}\,]\T$ \\
+$\mA, \mB, \mC, \mD$ & State-space matrices of the linearized plant \\
+$\mG(s)$ & Open-loop transfer matrix, $\mC(s\mI - \mA)^{-1}\mB + \mD$ \\
+$\Ctrb, \Obsv$ & Controllability and observability matrices \\
+$\mK$ & State-feedback gain matrix \\
+$\mL$ & Observer gain matrix \\
+$\hat{\vx}$ & Estimated state \\
+\bottomrule
+\end{tabular}

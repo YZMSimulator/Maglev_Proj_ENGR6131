@@ -1,0 +1,147 @@
+% !TEX root = ../main.tex
+\section{Classical Controller Design}
+\label{sec:classical}
+% Tasks 6-9.
+
+% ------------------------------------------------------------
+\subsection[Lead-lag / PID design]{Lead-lag / PID design \hfill\tasktag{6}}
+\label{sec:classical-design}
+Overall, the root locus shows us that additive gain in a classically designed approach can't fix the poles. The poles reach at best the imaginary axis ($\zeta = 0$).
+
+The mixed terms $G_{21}$ and $G_{12}$ having $R$ terms of 0.0332 being an order of magnitude 1000 less than the main channel values justifies having only one controller per magnet.
+
+Initially the classical design aimed to design for the full channel transfer function but magnet 1 was found to be unstable, and magnet 2 took 67s to settle. Magnet 2's overshoot was 732\% in this case. This is expressed physically as magnet 2 being left essentially unattended which causes its unstable pole to leak into magnet 1.
+
+The design was changed to be single channel, such that the magnets were decoupled.
+
+Afterward, the default pidtune function parameters (60 degrees) did meet spec for settling time (0.17 / 0.10 s) but the overshoot failed spec 14.6\% / 15.9\%.
+
+From here, the overshoot was iterated on by deviating from the default pidtune parameters to increment phase margin from 60 degrees to 75 degrees.
+
+While this was initially thought to bring the overshoot within spec, it instead had minimal impact, only dropping to about 12.3\% / 14.4\%. The expectation is that the PID's zeros caused this by reacting to sudden changes in the step. This suggests that this damping problem is not best solved by phase margin.
+
+The design was iterated on once again to include a prefilter which serves to smoothen out the command from the control as it reacts to new information in the feedback loop.  The prefilter of $\tau = 0.02$ s gave 0\% / 3.6\%, and the full-plant check stayed stable. Notably, this iteration reveals a basis for the core insight of this project, pertaining to smoothness of system control, which now hints at a key subtlety for designing beyond spec.
+
+The final overshoot gave values:
+\begin{itemize}[nosep]
+  \item Magnet 1: OS = 0.0\%, $T_s$ = 0.197 s
+  \item Magnet 2: OS = 3.6\%, $T_s$ = 0.120 s
+\end{itemize}
+
+
+\begin{equation}
+  C_i(s) = K_{p,i} + \frac{K_{i,i}}{s} + \frac{K_{d,i}\, s}{T_{f,i}\, s + 1},
+  \qquad
+  F(s) = \frac{1}{\tau s + 1}, \quad \tau = 0.02 \text{ s}
+  \label{eq:classical-controller}
+\end{equation}
+
+The primary change was that this new compensated gain can in fact stabilize the system, as shown in Figure~\ref{fig:cl-rlocus}, where the growth is damped to the target poles.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{t6_cl_rlocus_compensated.pdf}
+    \caption{Full view.}
+    \label{fig:cl-rlocus-full}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{t6_zoomedin_cl_rlocus_compensated.pdf}
+    \caption{Zoomed in near the origin.}
+    \label{fig:cl-rlocus-zoom}
+  \end{subfigure}
+  \caption{Compensated root locus, magnet 2 (red squares: designed closed-loop poles).}
+  \label{fig:cl-rlocus}
+\end{figure}
+
+Note that the scope of this project is meant to probe modern control theory techniques, so rise time, control effort, gain margin, ramp tracking and disturbance rejection were not explicitly designed for, and thus the classical design remains intentionally minimalist for the purposes of comparison only.
+
+\FloatBarrier
+% ------------------------------------------------------------
+\subsection[Step, square-wave and sinusoidal responses]{Step, square-wave and sinusoidal responses \hfill\tasktag{7}}
+\label{sec:classical-responses}
+The amplitude of 0.5cm is dictated by the model, since it would have impact on the error of the linearized approximation. With the force law evolving as $1/(y + b)^4$ with $y + b = 8.2$ cm at equilibrium, a 0.5cm amplitude is a small enough error that the approximation remains representative of the actual system.
+
+
+\begin{figure}[htbp]
+  \centering
+\begin{tikzpicture}[node distance=0.6cm and 1.0cm]
+  \node (r) {$r$};
+  \node[block, right=of r]   (F)   {Prefilter\\[2pt]$\dfrac{1}{\tau s + 1}$};
+  \node[sum,   right=of F]   (sum) {};
+  \node[block, right=of sum] (C)   {PIDF\\[2pt]$C(s)$};
+  \node[block, right=1.2cm of C] (G) {Plant\\[2pt]$G(s)$};
+  \coordinate[right=0.9cm of G] (yb);
+  \node[right=0.7cm of yb] (y) {$y$};
+
+  \draw[->] (r) -- (F);
+  \draw[->] (F) -- node[pos=0.8, above] {$+$} (sum);
+  \draw[->] (sum) -- node[above] {$e$} (C);
+  \draw[->] (C) -- node[above] {$u$} (G);
+  \draw (G) -- (yb);
+  \draw[->] (yb) -- (y);
+  \node[dot] at (yb) {};
+  \draw[->] (yb) -- ++(0,-1.4) -| node[pos=0.92, right] {$-$} (sum);
+\end{tikzpicture}
+  \caption{Classical closed loop (one per magnet): prefilter, PIDF controller and plant.}
+  \label{fig:bd-classical}
+\end{figure}
+
+
+Similar logic dictates the square period. The PID settles in 0.12--0.20 s, a 1s full period (0.5s half period) sits comfortably in that range. Once more, the sine period of 2Hz (12.6 rad/s) is matched with a PID loop that is very fast in relative terms (160--230 rad/s) which serves to allow the feedback loop to ``keep up'' with the system.
+
+\plotfig[0.6\linewidth]{fig_t7_8_step.pdf}{Closed-loop step response (PID): position (top) and coil effort (bottom).}{fig:classical-step}
+\plotfig[0.6\linewidth]{fig_t7_8_square.pdf}{Closed-loop square-wave response (PID): position (top) and coil effort (bottom).}{fig:classical-square}
+
+Both designs achieve zero steady-state error to a step:
+\begin{itemize}[nosep]
+  \item Magnet 1: $e_{ss}$ PID = $0.00\times10^{0}$, $e_{ss}$ SF = $-4.80\times10^{-9}$
+  \item Magnet 2: $e_{ss}$ PID = $0.00\times10^{0}$, $e_{ss}$ SF = $-4.80\times10^{-9}$
+\end{itemize}
+
+The sine tracking is good, shown by Figure~\ref{fig:classical-sine}, confirming that the period selected is good, but does experience a small lag.
+
+% ------------------------------------------------------------
+\subsection[Control input signals]{Control input signals \hfill\tasktag{8}}
+\label{sec:classical-effort}
+The peak effort is another hint at subtlety within control theory. Numerically, the coils experience 3--5 $\times\ u_0$, which may not be cause for alarm upon an initial review. However, physically it represents a significant jump from what the actual coils experience. There is no rigid limit designed into this set up, but good practice would dictate that not considering the implications of physical meaning behind the control could lead to designs that remain in spec, but are non-functional in real world settings. A coil experiencing current spikes over and over for the sake of control within spec risks material degradation.
+
+% Coil effort is in the lower panels of Figures fig:classical-step to fig:classical-sine.
+
+Each square-wave edge shows a sharp spike in coil effort (up to 3.2 / 4.8 $\times\ u_0$) at the instant the reference changes. The P and D terms show their mirrored reaction to the sudden jump in error. The prefilter was introduced to remove overshoot, and proved its value by softening the spike intensity but does not fully eliminate the derivative kick.
+
+The effort settles at $+0.24 \times u_0$, coil 2 at about $-0.24 \times u_0$. Neither magnet settles at zero. Note that the cause is not magnet coupling but rather the fact that each coil is supplying its own magnetic force to counteract the system magnets.
+
+Steady effort is set by the physics but peak effort, shown here, is a consequence of design choice. Unfortunately,  it can only be influenced indirectly in the classical approach, through the crossover and prefilter. This makes it a natural candidate for an explicit design target, revisited in the comparison (Section~\ref{sec:discussion}). It is a weakness of the classical approach relative to the modern one.
+
+% ------------------------------------------------------------
+\subsection[Robustness: noise and parameter variation]{Robustness: noise and parameter variation \hfill\tasktag{9}}
+\label{sec:classical-robustness}
+Noise of 0.01 cm was added. The coil effort shows a constant burbling.
+
+\plotfig[0.6\linewidth]{fig_t9_noise.pdf}{Step response with sensor noise (0.01 cm).}{fig:classical-noise}
+
+The magnet mass was shifted by +-10\%. System remained stable, and overshoot moved by only +-0.3 points, settling was almost unchanged, and steady-state error stayed at 0.
+
+\begin{center}
+  \captionof{table}{PID performance under magnet-mass variation (magnet 1 / magnet 2).}
+  \label{tab:mass-variation}
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    Mass factor & Stable & OS (\%) & $T_s$ (s) \\
+    \midrule
+    $\times\,0.9$ & 1 & 0.0 / 3.3 & 0.195 / 0.120 \\
+    $\times\,1.0$ & 1 & 0.0 / 3.6 & 0.197 / 0.120 \\
+    $\times\,1.1$ & 1 & 0.0 / 3.9 & 0.198 / 0.119 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+
+The phase margin is $69^\circ$ on both loops. Magnet 1's gain margin is infinite. Magnet 2's has a lower limit at the pole of $-20.6$\,dB. This means that there is some room for the gain to drop before destabilization.
+
+
+Overall, the design does meet the targets outlined in the spec.
+\FloatBarrier

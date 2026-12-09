@@ -1,0 +1,74 @@
+% !TEX root = ../main.tex
+\section{Statement of the Problem}
+\label{sec:problem}
+
+\subsection{System description}
+\label{sec:sys-description}
+% Two permanent magnets on a vertical glass rod, upper and lower drive coils,
+% laser sensors. Which configuration you study (two magnets, both coils),
+% what is measured (y1, y2) and what is actuated (u1, u2).
+
+The system studied is the ECP Model 730 magnetic levitation apparatus~\cite{ecp730}. Two permanent ring magnets are constrained to vertical motion along a central glass guide rod. Coil 1 at the bottom and Coil 2 at the top are mounted 12 cm apart to actuate the magnets, while two laser sensors continuously measure their vertical positions. Magnet 1 and Magnet 2 levitate at the same time. Magnet 1 is repelled upward by Coil 1 below it, and Magnet 2 is attracted upward by Coil 2 above it. The two magnets face each other and they also repel each other weakly. The system therefore has two inputs, the coil commands $u_1$ and $u_2$, and two outputs, the magnet positions $y_1$ and $y_2$. Each position is measured by a laser sensor: $y_1$ is the height of Magnet 1 above Coil 1, and $y_2$ is the distance of Magnet 2 below Coil 2. The result is a two-input, two-output (MIMO) system. Each coil acts directly on its own magnet, and the magnets are coupled only through their mutual repulsive force $F_{m12}$.
+
+\plotfig[0.55\linewidth]{free_body_diagram.png}%
+  {Free-body diagram and dynamic configuration of the two-magnet system~\cite{ecp730}.}%
+  {fig:fbd}
+
+\subsection{Nonlinear model and simplifying assumptions}
+\label{sec:nonlinear-model}
+% Equations below are typed from the project description (ECP manual,
+% Sec. 5.2, eqs. 5.2-1 to 5.2-5).
+Neglecting friction and the cross actuator forces $F_{u12}$ and $F_{u21}$,
+and taking $N = 4$, the simplified equations of motion
+are~\cite{ecp730}
+\begin{align}
+  m\ddot{y}_1 + F_{m12} &= F_{u11} - mg, \label{eq:eom1}\\
+  m\ddot{y}_2 - F_{m12} &= F_{u22} - mg, \label{eq:eom2}
+\end{align}
+with the magnetic force terms
+\begin{equation}
+  F_{u11} = \frac{u_1}{a\,(y_1 + b)^4}, \qquad
+  F_{u22} = \frac{u_2}{a\,(-y_2 + b)^4}, \qquad
+  F_{m12} = \frac{c}{(y_{12} + d)^4},
+  \label{eq:forces}
+\end{equation}
+where $y_{12} = y_c + y_2 - y_1$ is the separation between the magnets.
+
+The following assumptions are used:
+\begin{itemize}
+  \item \textbf{No viscous friction ($c_1 = 0$).} The magnets slide on a smooth glass rod, so friction is small. Neglecting it is also the conservative choice: friction only adds damping, so the frictionless model is the worst case for stability.
+  \item \textbf{No cross actuator forces ($F_{u12} = F_{u21} = 0$).} Each coil acts on the far magnet across a gap of 16.2 cm, against 8.2 cm for its own magnet.
+  \item \textbf{$N = 4$.} This is within the typical range $3 < N < 4.5$ given for this apparatus.
+  \item \textbf{Ideal actuators.} The servo amplifier is assumed to set the coil current instantly. The coil's electrical dynamics are much faster than the mechanical motion, so they can be ignored.
+  \item \textbf{One degree of freedom per magnet.} The guide rod prevents tilting and sideways motion, so each magnet is described by its vertical position and velocity only.
+  \item \textbf{Ideal sensors.} The laser sensors are assumed to have no delay.
+  \item \textbf{Small deviations.} The linear model is valid only near the operating point.
+\end{itemize}
+
+\subsection{Operating point and parameters}
+\label{sec:op-point}
+At operating point, magnet 1 floats 2cm above coil 1 ($y_1 = 2$\,cm) and magnet 2 hangs 2 cm below Coil 2 ($y_2 = -2$\,cm). With the coils spaced 12 cm ($y_c=12$\,cm) apart, this leaves an 8 cm gap between the magnets. At this distance, the magnet to magnet repulsion at 8 cm is only $1.214 \times 10^{-4}$\,N, which means the magnets are loosely coupled. The equilibrium inputs $u_{10} \approx 8783$ and $u_{20} \approx 8781$ are almost equal because both magnets have the same effective distance from their coils (8.2 cm) and the magnet force is small. As Magnet 1 rises, weakening repulsion allows it to fall back, making it self-restoring. As Magnet 2 rises, strengthening attraction pulls it upward even further, making it unstable. This contrast shapes the whole design.
+
+The model is evaluated at the operating point and parameters given in
+Table~\ref{tab:params}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Operating point and model parameters.}
+  \label{tab:params}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Quantity & Symbol & Value \\
+    \midrule
+    Position of magnet 1 & $\op{y_1}$ & \qty{2.00}{\centi\metre} \\
+    Position of magnet 2 & $\op{y_2}$ & \qty{-2.00}{\centi\metre} \\
+    Coil separation      & $y_c$      & \qty{12.00}{\centi\metre} \\
+    Magnet mass          & $m$        & \qty{120}{\gram} \\
+    Force-law exponent   & $N$        & 4 \\
+    Force constants      & $a,\ b,\ c,\ d$ & 1.65, 6.2, 2.69, 4.2 \\
+    \midrule
+    Equilibrium inputs   & $\op{u_1},\ \op{u_2}$ & 8783, 8781 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\FloatBarrier

@@ -1,0 +1,175 @@
+% !TEX root = ../main.tex
+\section{Comparative Study and Discussion}
+\label{sec:discussion}
+
+
+% ============================================================
+\subsection[Classical vs.\ modern: advantages and disadvantages]{Classical vs.\ modern: advantages and disadvantages \hfill\tasktag{15}}
+\label{sec:disc-comparison}
+
+\paragraph{Design effort}
+The classical design can involve upwards of 10 individually tuned parameters in a maximal case (per magnet: $K_p$, $K_i$, $K_d$, $T_f$ and the prefilter $\tau$). The minimum set was chosen for this comparative analysis, deliberately, to show the difference in design overhead required by classical design approaches. This overhead is not only a design disadvantage and a risk from a precision point of view, since more individually tuned elements means more interacting sources of error, but also a financial disadvantage in a real-world setting. In other words, design overhead costs engineering resources and investment that may be untenable in real-world contexts. There is a counterpoint that the comparatively lower design overhead of modern control techniques merely shifts where resources are allocated, which in this case means toward the precision of the physical system model rather than prototype and parameter tuning. This report argues that the trade-off is worthwhile, particularly when an accurate model is available. More effort earlier in the design process, emphasizing physical model accuracy, may create downstream financial benefits and a deeper understanding of the system earlier in development.
+
+Furthermore, the modern control approach helps protect against redoing costly work. Having tuned 10 parameters individually under the classical approach, any new information risks necessitating a complete retune. For example, the design goals may shift as a result of new customer requirements, or the business target may shift to a different value proposition that requires adjustments to the design. The tuning process would then need to be conducted again. Modern control theory reduces this burden: a changed specification maps directly to new pole locations and a recomputed gain, rather than to another round of tuning that compounds development cost and development time.
+
+\paragraph{The pidtune point}
+pidtune is a dedicated tool within industry-standard engineering software. Despite this, the chatter shown in the experiment had no direct means of being addressed without engaging in an arduous cycle of overengineering, simply to improve motion jerkiness under the existing specification constraints.
+
+\paragraph{Why that cost matters in practice}
+A quick retune in simulation or lab settings is a valid counterpoint. Recall, though, that just as sim-to-real is a hurdle in lab settings, lab-to-enterprise is also a major hurdle, one that turns what may appear to be a simple iteration into a lengthy and expensive process: re-verification, re-testing, review and sign-off, and possibly re-certification, all for one change.
+
+\paragraph{The broader lesson}
+The broader lesson is that good design, as a practice, is not simply about passing or failing within simulation specifications, and then passing or failing in the real world. Intelligent, prudent and innovative design needs to look beyond target specifications and emphasize finding subtleties in simulation data. This is possibly a catch-22, since simulation is meant to remain appropriately minimalist and to grow in complexity only to an appropriate level; we hope readers agree that the actual complexities of the real world are best saved for the real world. Does the broader lesson from this experiment, then, argue in favour of accelerating the growth of simulation complexity and raising its target complexity to better serve the end result? No. Nor does it suggest that ever more advanced metrics should be added to the specifications. Neither is the spirit of the argument; both risk muddying the goals of the modelling and simulation phases, making them pointlessly restrictive and potentially stymying innovation and creative problem solving. Rather, the point is that reflection on the physical implications ought to play a greater role during the simulation phase of design. It is fundamentally a reminder for innovative designers and technological artisans to reintroduce the power of scientific intuition into their practice: a practice that respects the intended minimalism of modelling and simulation, while bringing deeper judgement into the early phases, where issues discovered late would cost time, resources and, ultimately, success.
+
+We expect this lesson to become increasingly relevant as the robotics industry continues to grow.
+
+% ============================================================
+\subsection[Numerical justification through simulation]{Numerical justification through simulation \hfill\tasktag{16}}
+\label{sec:disc-numerical}
+
+% ---- Part A, 1: Motivation ----
+\paragraph{Why meeting the specifications is not enough}
+In order to contextualize the comparison between classical and modern design, we begin with the overshoot value, settling time, and steady state error values shown in the table below.
+
+\noindent\begin{minipage}{\linewidth}
+  \centering
+  \captionof{table}{Position specifications met by both designs (magnet 1 / magnet 2).}
+  \label{tab:spec-compare}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+     & Overshoot & Settling (2\%) & Steady-state error \\
+    \midrule
+    Classical (PID + prefilter) & 0\% / 3.6\%   & 0.197 / 0.120 s & 0 \\
+    State feedback              & 4.6\% / 4.6\% & 0.273 / 0.273 s & 0 \\
+    Spec                        & $\leq 10\%$    & $\leq 0.5$ s     & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{minipage}
+\medskip
+
+The specs don't necessarily tell the full picture. Although every specification is met, the PID's control signal reveals two forms of roughness. First, at every reference edge the coil effort spikes to 3--5 $\times\ u_0$, because the default tuning produced a loop far more aggressive than the specifications require (settling in 0.12--0.20 s against a 0.5 s limit). Second, under sensor noise the control signal chatters continuously, because the same high bandwidth makes the controller react to noise as if it were real motion. Little of this appears in the position plots: position is acceleration integrated twice, and each integration smooths the signal, so a force that flips rapidly back and forth barely moves the magnet. The faint jitter visible in position is the attenuated trace of a much larger force fluctuation.
+
+But why, if spec was met, did this result give pause? While the simulation does not model coil heating or inductance, on real hardware these are the expected consequences. Coils subjected to such aggressive control, repeated current spikes, and continuous chatter could raise $I^2R$ heating, which can degrade the coil material over time, and demand current changes faster than the coil's inductance allows.
+
+A design could therefore pass its specifications, and even initial bench tests, yet operate persistently near the actuator's physical limits, with failure surfacing only later in development. In a mathematically driven design process, such risks can hide in plain sight: the specifications define only what is checked.
+
+% ---- Part A, 2: Method ----
+\paragraph{Method}
+Both designs were given a 0.5cm step, first without any noise (clean run), and then with 0.01cm positional white noise applied. State feedback was run with its full-order observer, so that, like the PID, it relies only on the noisy position measurement rather than on noiseless true states.
+
+Five metrics were used: peak effort (largest demand), peak slew rate (how abruptly it changes), total variation (how busy it is), RMS effort (average level, linked to heating), and peak acceleration (force on the magnet). Peak effort alone cannot distinguish a single surge from continuous chatter.
+
+\noindent\begin{minipage}{\linewidth}
+  \centering
+  \captionof{table}{Smoothness metrics, all computed from the coil command $\delta u$ normalized by $u_0$.}
+  \label{tab:smooth-metrics}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Metric & What it measures & Physical link \\
+    \midrule
+    Peak $|\delta u|$ & The largest single demand & Saturation \\
+    Peak slew $|d\delta u/dt|$ & How abruptly the command changes & Coil inductance limits $di/dt$ \\
+    Total variation $\Sigma|\Delta\delta u|$ & How busy or jittery the signal is overall & Wear, buzzing, electrical noise \\
+    RMS $\delta u$ & Average effort level & $I^2R$ heating \\
+    Peak acceleration [g] & The largest force felt by the magnet & Mechanical shock \\
+    \bottomrule
+  \end{tabular}
+\end{minipage}
+\medskip
+
+Acceleration was computed directly from the plant equations (rows 2 and 4 of A) using position and coil input. Numerically differentiating position twice would amplify noise.
+
+% ---- Part A, 3: Clean step ----
+\paragraph{Results: clean step}
+\mbox{}\par
+\noindent\begin{minipage}{\linewidth}
+  \centering
+  \captionof{table}{Smoothness metrics, clean step (magnet 1 / magnet 2).}
+  \label{tab:smooth-clean}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Metric & PID & State feedback & Ratio (PID $\div$ SF) \\
+    \midrule
+    Peak $|\delta u| / u_0$ & 3.25 / 4.58 & 0.25 / 0.28 & 13$\times$ / 16$\times$ \\
+    Peak slew [$u_0$/s] & 4,359 / 5,607 & 7.4 / 7.5 & 590$\times$ / 750$\times$ \\
+    Total variation & 7.8 / 10.7 & 0.33 / 0.56 & 24$\times$ / 19$\times$ \\
+    RMS $\delta u / u_0$ & 0.36 / 0.45 & 0.22 / 0.24 & 1.6$\times$ / 1.9$\times$ \\
+    Peak acceleration [g] & 3.25 / 4.58 & 0.24 / 0.24 & 13$\times$ / 19$\times$ \\
+    \bottomrule
+  \end{tabular}
+\end{minipage}
+\medskip
+
+\plotfig[0.8\linewidth]{fig_t16_smoothness_clean.pdf}%
+  {Smoothness comparison, clean step: position, acceleration (g) and effort ($\div\,u_0$).}{fig:smooth-clean}
+
+Notice, both meet spec, and both curves look smooth. The PID is actually somewhat faster, settling in about 0.12s compared to the state feedback of 0.27s. However, to achieve the same performance, the PID's coil command must work $\sim$590 - 750x faster (for magnet 1 and magnet 2) relative to the state feedback's control.
+
+The PID experiences an acceleration of about 3--4.6 g, then about $-0.7$ g of deceleration within 0.02 s, relative to the state feedback, which shows about 0.24g accelerating and decelerating.
+
+Slew is defined as the rate at which the coil command (du) changes in units of $u_0$/s. It is a better representation than peak effort because it accounts for rate of changes, not simply a singular effort value. In other words, the slew more precisely defines the ``aggressiveness'' of the effort applied by the control.
+
+Overall, the state feedback's RMS is mostly attributed to the holding effort. Both designs need the holding effort, however, the PID's extra effort goes mostly toward the actual shifting of magnetic force.
+
+% ---- Part A, 4: Noisy step ----
+\paragraph{Results: noisy step}
+\mbox{}\par
+\noindent\begin{minipage}{\linewidth}
+  \centering
+  \captionof{table}{Smoothness metrics, noisy step (magnet 1 / magnet 2).}
+  \label{tab:smooth-noisy}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Metric & PID & State feedback (with observer) & Ratio (PID $\div$ SF) \\
+    \midrule
+    Peak $|\delta u| / u_0$ & 9.09 / 9.55 & 0.25 / 0.28 & 36$\times$ / 34$\times$ \\
+    Peak slew [$u_0$/s] & 23,627 / 25,459 & 7.7 / 9.4 & 3,050$\times$ / 2,710$\times$ \\
+    Total variation & 3,171 / 3,818 & 0.38 / 0.87 & 8,300$\times$ / 4,400$\times$ \\
+    RMS $\delta u / u_0$ & 2.15 / 2.65 & 0.22 / 0.24 & 9.6$\times$ / 11$\times$ \\
+    Peak acceleration [g] & 9.09 / 9.31 & 0.24 / 0.24 & 37$\times$ / 38$\times$ \\
+    \bottomrule
+  \end{tabular}
+\end{minipage}
+\medskip
+
+\plotfig[0.8\linewidth]{fig_t16_smoothness_noisy.pdf}%
+  {Smoothness comparison, noisy step: position, acceleration (g) and effort ($\div\,u_0$).}{fig:smooth-noisy}
+
+Both variations still track the reference despite the noise. However, there is a clear noise difference visible in the PID's design.
+
+The PID's noise chatter is about $\pm 5$g, and has some spikes that hit 9g, relative to the state feedback remaining relatively flat. The latter appears to gently shift the magnet positions whereas the former seems to describe the coil reacting to each noise spike as if the magnet had truly translated. In layman's terms, the coil is responding to low intensity background noise with intense anxiety and overreactions.
+
+The PID crossover is about 160--230 rad/s, the state-feedback loop about 22 rad/s. Since the gain of the controller from the state feedback rolls off at about 70rad/s, most of its noise gets filtered out. At fast frequencies the plant barely responds, so the feedback loop is effectively open, behaving like a low pass filter. This is not the case for the PID whose derivative activity keeps the gain large, and therefore the coil chatter as well. The reason that this was a valuable tool to compare the two approaches is that the derivative activity from the noise will amplify randomly, producing random spikes that test how either approach responds to data it ought not to care about. The useful motion will occur at the lower speeds (below 20 rad/s).
+
+% ---- Part A, 5: Fairness ----
+\paragraph{Fairness of the comparison}
+Although the designs are close, they are not quite the same. State feedback settles in about 0.27 s, the PID in 0.12--0.20 s. Despite the 1.5--2$\times$ speed difference, it is not reasonable to attribute this to the entirety of the $\sim$600x+ slew gap.
+
+It is also reasonable that a PID with a lower crossover would chatter less, but be slower. Yes, the high crossover and derivative filter were left at pidtune's defaults, but this too was an intentional part of the experiment. In order for the classical approach to iterate to the same level that the state feedback approach was able to do, the designer would need to:
+\begin{enumerate}[nosep]
+  \item guess which knob to change ($K_p$, $K_i$, $K_d$, $T_f$, the crossover, etc.).
+  \item Change it, and re-simulate.
+  \item Re-check every spec, since changing one knob shifts the others.
+  \item Repeat until it looks better.
+\end{enumerate}
+Furthermore, the argument that such knowledge is an expectation of seasoned design expertise may be valid, so as to justify the method of tuning a large subset of parameters with confidence, but on the other hand, domain expertise is not the sole constraint. Time, resources, project restrictions removing availability of certain parameters, all play a part in that grander design context. What's more, to manage such a large set of parameters in design is all well and good in one context, yet each situation is different, which diminishes the standardization of these tunable parameters, particularly once the realities of the real world beyond simulation begin to play bigger roles. Classical design must justify itself in the context of each of those layers. Modern control theory techniques have the ability to bypass these limitations. If an accurate and appropriately complex model is accessible, why not let the modern approach be the standard protocol and save classical design as a tool for a specific time and place?
+
+% ---- Part A, 6: Closing finding ----
+\paragraph{Finding}
+Overall, both designs meet every position specification. Under the same conditions, the modern approach experienced an acceleration of 0.24g, and an RMS effort of $\sim$10$\times$ less (peak acceleration 9 g vs 0.24 g).
+
+This suggests that judging a controller by its output specs alone is not enough.
+
+The state feedback's smoothness follows its pole choice directly (bandwidth set by $\omega_n \approx 21.9$ rad/s). The PID's chatter came directly from the classical design approach.
+
+% ============================================================
+\subsection{Limitations}
+\label{sec:disc-limitations}
+The aforementioned arguments on the limitations of the real world are a reminder of the contextual limits of this model as well. In a real world setting, hardware with actual current limits, electrical and thermodynamic constraints, like inductance and overheating would only add to the PID's chatter behaviour.
+
+Note that the time step between slew and total variation was the same, as well as the noise applied, which enables a fair comparison relative to what was actually tested. This comparison is not suggesting in any way that PID is inherently inferior to modern techniques, or produces rougher designs. It may be the case that the challenges of real world testing show the same PID performing better. That is as yet unknown.
+
+Generality across conditions in the sense that this model only tested one noise level, one time step, one noise sample.

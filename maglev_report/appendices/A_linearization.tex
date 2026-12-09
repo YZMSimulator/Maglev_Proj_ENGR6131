@@ -1,0 +1,67 @@
+% !TEX root = ../main.tex
+\section{Linearization Derivation}
+\label{app:linearization}
+% Transcribed from the handwritten linearization (photos, Dec 8; two attempts merged).
+% Red notes = unreadable spots or checks against the model; the working itself is as written.
+
+\subsection*{Nonlinear model}
+\begin{align*}
+  &(1)\quad m\ddot{y}_1 + \frac{c}{(y_{12} + d)^4} = \frac{u_1}{a(y_1 + b)^4} - mg \\
+  &(2)\quad m\ddot{y}_2 - \frac{c}{(y_{12} + d)^4} = \frac{u_2}{a(b - y_2)^4} - mg
+\end{align*}
+
+Since we cannot separate $u/y$ terms like this, we need to do a Taylor expansion at operating conditions.
+
+\subsection*{Approach}
+From (1a):
+\begin{equation*}
+  m\ddot{y}_1 + \frac{c}{(y_{12_0} + d)^4} = \frac{u_1}{a(y_{1_0} + b)^4} - mg
+\end{equation*}
+So they set (1a) $= \alpha(y_{1_0}, y_{2_0}, u_{1_0}, t)$ at an equilibrium state (zero input). The expansion becomes:
+\begin{enumerate}[nosep]
+  \item They set $F_{m12} - F_{u11} + mg \,\big|_{\,y_{1_0},\, y_{2_0},\, u_{1_0}} = 0$ (zero input?).
+  \item Then they take $\dfrac{\partial}{\partial y_1}$, $\dfrac{\partial}{\partial y_2}$, $\dfrac{\partial}{\partial u_1}$ of $\alpha$ at $y_1 - y_{1_0}$, $y_2 - y_{2_0}$, $u_1 - u_{1_0}$ respectively.
+\end{enumerate}
+
+\paragraph{What did the prof say?}
+\begin{itemize}[nosep]
+  \item When we begin with Eq.~5.2, we find the equations are nonlinear, so the superposition proof actually fails.
+  \item The next step is to take the nonlinear model at our operating conditions and do the T.S.\ expansion to get to state-space form.
+\end{itemize}
+
+\subsection*{Partial derivatives}
+With $x_1 = y_1$, $x_3 = y_2$ and $y_{12} = y_c + x_3 - x_1$:
+
+\paragraph{$\alpha$ (magnet 1):}
+\begin{align*}
+  \frac{\partial f_\alpha}{\partial x_1}
+    &= \left(\frac{-4u\,(1)}{ma(x_1 + b)^5} - \frac{4c\,(1)}{m(y_c + x_3 - x_1 + d)^5}\right) \\
+    &= -\frac{4}{m}\left(\frac{u}{a(x_1 + b)^5} + \frac{c}{(y_c + x_3 - x_1 + d)^5}\right) \\
+  \frac{\partial f_\alpha}{\partial x_3}
+    &= \frac{4c\,(1)}{m(y_c + x_3 - x_1 + d)^5} \\
+  \frac{\partial f_\alpha}{\partial u}
+    &= \frac{1}{ma(x_1 + b)^4}
+\end{align*}
+
+\paragraph{$\beta$ (magnet 2):}
+\begin{align*}
+  \frac{\partial f_\beta}{\partial x_1}
+    &= -\frac{4c\,(-1)}{m(y_c + x_3 - x_1 + d)^5} \\
+  \frac{\partial f_\beta}{\partial x_3}
+    &= \left(\frac{-4u\,(-1)}{ma(b - x_3)^5} - \frac{4c}{m(y_c + x_3 - x_1 + d)^5}\right) \\
+    &= \frac{4}{m}\left(\frac{u}{a(b - x_3)^5} - \frac{c}{(y_c + x_3 - x_1 + d)^5}\right) \\
+  \frac{\partial f_\beta}{\partial u}
+    &= \frac{1}{ma(b - x_3)^4}
+\end{align*}
+(At the operating point, after the factor of 100, these give $-P = -478.62$, $+R = 0.0332$, $b_2 = 0.1117$ for $\alpha$ and $+R$, $-Q = +478.45$, $b_4 = 0.1117$ for $\beta$.)
+
+\subsection*{First-order expansion}
+Now with these PDEs we can evaluate at $(x - x_0)$, $(u - u_0)$, set $f_\alpha, f_\beta = 0$, and plug in the equilibrium conditions to give $f_\alpha(x_1, x_3, u)\big|_{t_0}$, $f_\beta(\ )$:
+\begin{multline*}
+  f'_\alpha(\ )\big|_{t=0} = \frac{1}{m}\Bigg(
+    -\left(\frac{4c}{(y_c + x_3 - x_1 + d)^5} + \frac{4u}{a(x_1 + b)^5}\right)(x_1 - x_{1_0}) \\
+    + \frac{4c}{(y_c + x_3 - x_1 + d)^5}(x_3 - x_{3_0})
+    + \frac{1}{a(x_1 + b)^4}(u - u_{1_0})
+  \Bigg)\Bigg|_{0}
+\end{multline*}
+

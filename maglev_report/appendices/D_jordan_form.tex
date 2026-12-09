@@ -1,0 +1,180 @@
+% !TEX root = ../main.tex
+\section{Jordan Canonical Form}
+\label{app:jcf}
+% Transcribed from the handwritten JCF derivation (photos, Dec 8).
+% Red notes = unreadable spots or checks against the code; the working itself is as written.
+
+\subsection*{Procedure}
+\begin{enumerate}[nosep]
+  \item Eigenvalues.
+  \item $A_J = \hat{A}$ = diagonalized $A$? Verify with $M^{-1}AM$.
+  \item Eigenvectors to craft $M_{\text{modal}} = [\,v_1\ \ v_2\ \cdots\ v_n\,]$, normalized via length $\sqrt{a^2 + b^2}$.
+  \item $B_J = M^{-1}B$, \quad $C_J = CM$.
+  \item Put it all together; identify spots.
+  \item Craft diagram (optional).
+\end{enumerate}
+
+\subsection*{Eigenvalues}
+\begin{gather*}
+  \lambda_{1,2} = \pm\left(\frac{-(P+Q) + \sqrt{(P-Q)^2 + 4R^2}}{2}\right)^{1/2}, \\
+  \lambda_{3,4} = \pm\left(\frac{-(P+Q) - \sqrt{(P-Q)^2 + 4R^2}}{2}\right)^{1/2}
+\end{gather*}
+Computed from $P = 478.62\ \text{s}^{-2}$, $Q = -478.45\ \text{s}^{-2}$, $R = 0.0332\ \text{s}^{-2}$, $b_2, b_4 = 0.1117$ cm/s$^2$:
+\begin{equation*}
+  \lambda_{1,2} = \pm 21.87, \qquad \lambda_{3,4} = \pm 21.88j,
+  \qquad
+  \hat{A} = A_J = \begin{bmatrix} \lambda_1 & & & 0 \\ & \lambda_2 & & \\ & & \lambda_3 & \\ 0 & & & \lambda_4 \end{bmatrix}
+\end{equation*}
+
+\subsection*{Behaviour of each mode}
+For each eigenvalue $\lambda = \sigma + \omega j$: \ $e^{\lambda t} = e^{\sigma t}(\cos\omega t + j\sin\omega t)$.
+
+\begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Real part & $j$ part & Behaviour of mode \\
+    \midrule
+    $\sigma < 0$ & $0$ & Decays with time constant $1/|\sigma|$ \\
+    $\sigma < 0$ & $\neq 0$ & Decaying oscillation at $\omega$ rad/s \\
+    $\sigma = 0$ & $\neq 0$ & Sustained oscillation, never decays \\
+    $\sigma > 0$ & any & Grows, unstable \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+System stable iff \emph{every} $\lambda$ has $\sigma < 0$; otherwise, it's unstable.
+
+Consider for report $\rightarrow$ if $e^{At} = M e^{\hat{A}t} M^{-1}$, each mode can evolve as $e^{\lambda_i t}$; for $\lambda = 21.87\ \text{s}^{-1}$ (real), gives a mode that \emph{grows}, so the open-loop plant is unstable. Implication in the real world?
+
+\subsection*{Eigenvectors}
+\paragraph{Case 1, $\lambda = 21.87$:} $Av_1 = \lambda_1 v_1$,
+\begin{equation*}
+  \begin{bmatrix} 0 & 1 & 0 & 0 \\ -P & 0 & R & 0 \\ 0 & 0 & 0 & 1 \\ R & 0 & -Q & 0 \end{bmatrix}
+  \begin{bmatrix} x_1 \\ x_2 \\ x_3 \\ x_4 \end{bmatrix}
+  = \lambda \begin{bmatrix} x_1 \\ x_2 \\ x_3 \\ x_4 \end{bmatrix}
+\end{equation*}
+\begin{align*}
+  &(1)\quad x_2 = \lambda x_1 && x_2 \text{ determined by } x_1 \\
+  &(2)\quad -Px_1 + Rx_3 = \lambda x_2 && \\
+  &(3)\quad x_4 = \lambda x_3 && x_4 \text{ determined by } x_3 \\
+  &(4)\quad Rx_1 - Qx_3 = \lambda x_4 &&
+\end{align*}
+Since (2) is in terms of $x_1$, $x_3$ is also determined by $x_1$, and so (4) is redundant from (2), since it is a similar relationship. Nullity $= 4 - \operatorname{rank}(A - \lambda I) = 4 - 3 = 1$.
+
+\paragraph{Filling in eigenvector $v_1$: what is it?}
+Each $v_i$ will have 4 entries, and defines a unique direction for each state in the system at $t$:
+$v_i = [\,y_i \text{ amount},\ \dot{y}_i \text{ amount},\ y_j \text{ amount},\ \dot{y}_j \text{ amount}\,]$.
+
+So (2): $-Px_1 + Rx_3 = \lambda^2 x_1 \ \Rightarrow\ x_3 = \dfrac{\lambda^2 + P}{R}\,x_1$;
+\quad (4): $Rx_1 - Qx_3 = \lambda^2 x_3 \ \Rightarrow\ x_3 = \dfrac{R\,x_1}{Q + \lambda^2}$, and $x_4 = \lambda x_3$ from (3).
+
+Now everything is in terms of $x_1$. Let $x_1 = 1$, so
+\begin{equation*}
+  v_1 = \begin{bmatrix} 1 \\ \lambda \\ (\lambda^2 + P)/R \\ \lambda R^* \end{bmatrix} x_1,
+  \qquad R^* = \frac{R}{Q + \lambda^2}
+\end{equation*}
+
+\paragraph{Case 2, $\lambda = -21.87$:} same system of equations,
+\begin{equation*}
+  v_2 = \begin{bmatrix} 1 \\ -\lambda \\ (\lambda^2 + P)/R \\ -\lambda R^* \end{bmatrix}
+\end{equation*}
+
+\paragraph{Case 3, $\lambda = 21.88j$:}
+\begin{align*}
+  &(1)\quad x_2 = \lambda j x_1 \\
+  &(2)\quad -Px_1 + Rx_3 = \lambda j x_2 \\
+  &(3)\quad x_4 = \lambda j x_3 \\
+  &(4)\quad Rx_1 - Qx_3 = \lambda j x_4
+\end{align*}
+With $s = \lambda j$, $s^2 = -\lambda^2$, so (2) becomes $x_3 = \dfrac{P - \lambda^2}{R}\,x_1$ and (4) becomes $x_3 = \dfrac{R}{Q - \lambda^2}\,x_1$. Since $P \approx \lambda^2$, $x_3 \approx -3.5\times10^{-5}$: this mode barely moves magnet 2.
+\begin{equation*}
+  v_3 = \begin{bmatrix} 1 \\ \lambda j \\ (P - \lambda^2)/R \\ \lambda (P - \lambda^2)/R \cdot j \end{bmatrix},
+  \qquad
+  v_4 = \bar{v}_3 = \begin{bmatrix} 1 \\ -\lambda j \\ (P - \lambda^2)/R \\ -\lambda (P - \lambda^2)/R \cdot j \end{bmatrix}
+\end{equation*}
+
+\subsection*{Modal matrix}
+{\small\setlength{\arraycolsep}{3pt}
+\begin{equation*}
+  M_{\text{modal}}^{(\text{complex})} =
+  \begin{bmatrix}
+    1 & 1 & 1 & 1 \\
+    \lambda & -\lambda & \lambda j & -\lambda j \\
+    (\lambda^2+P)/R & (\lambda^2+P)/R & (P-\lambda^2)/R & (P-\lambda^2)/R \\
+    \lambda R^* & -\lambda R^* & \lambda\frac{P-\lambda^2}{R} j & -\lambda\frac{P-\lambda^2}{R} j
+  \end{bmatrix}
+\end{equation*}}
+\begin{equation*}
+  M_{\text{modal}}^{(\text{real})} =
+  \begin{bmatrix}
+    1 & 1 & 1 & 0 \\
+    \lambda & -\lambda & 0 & \lambda \\
+    (\lambda^2+P)/R & (\lambda^2+P)/R & (P-\lambda^2)/R & 0 \\
+    \lambda R^* & -\lambda R^* & 0 & \lambda (P-\lambda^2)/R
+  \end{bmatrix}
+\end{equation*}
+
+Since $v_{3,4}$ have real and imaginary components, we can remove the imaginary parts for the sim, since $j$ elements have no meaning in sim. From p.~89--91 notes~\cite{engr6131notes}.
+
+\subsection*{Real block form (from the notes)}
+E.g.\ let some
+\begin{equation*}
+  \dot{x} = \begin{bmatrix} A_1 & 0 \\ 0 & \bar{A}_1 \end{bmatrix} x + \begin{bmatrix} b_1 \\ \bar{b}_1 \end{bmatrix} u,
+  \qquad y = [\,c_1\ \ \bar{c}_1\,]\,x,
+\end{equation*}
+where $\bar{A}_1$ denotes a complex conjugate of $A_1$. For the transformation $x = \mathbf{P}\bar{x}$,
+\begin{equation*}
+  \mathbf{P} = \begin{bmatrix} I & I \\ jI & -jI \end{bmatrix}, \qquad
+  \mathbf{P}^{-1} = \frac{1}{2}\begin{bmatrix} I & -jI \\ I & jI \end{bmatrix},
+\end{equation*}
+gives
+\begin{equation*}
+  \begin{bmatrix} \dot{\bar{x}}^1 \\ \dot{\bar{x}}^2 \end{bmatrix} =
+  \begin{bmatrix} \operatorname{Re}A_1 & \operatorname{Im}A_1 \\ -\operatorname{Im}A_1 & \operatorname{Re}A_1 \end{bmatrix}
+  \begin{bmatrix} \bar{x}^1 \\ \bar{x}^2 \end{bmatrix}
+  + \begin{bmatrix} 2\operatorname{Re}b_1 \\ -2\operatorname{Im}b_1 \end{bmatrix} u,
+  \qquad
+  y = [\,\operatorname{Re}c_1\ \ \operatorname{Im}c_1\,] \begin{bmatrix} \bar{x}^1 \\ \bar{x}^2 \end{bmatrix}.
+\end{equation*}
+What happens $\rightarrow$ each complex pair $\sigma \pm j\omega$ becomes $\begin{bmatrix} \sigma & \omega \\ -\omega & \sigma \end{bmatrix}$, so $j$ goes away.
+
+Basically, if $\lambda = a \pm jb$: \
+$J = \begin{bmatrix} a + jb & 0 \\ 0 & a - jb \end{bmatrix} \rightarrow J = \begin{bmatrix} a & b \\ -b & a \end{bmatrix}$.
+
+\subsection*{Project: real Jordan form}
+Project $\lambda = \pm 21.87,\ \pm 21.88j$:
+\begin{equation*}
+  \dot{x} = \begin{bmatrix}
+    21.87 & & & \\
+    & -21.87 & & \\
+    & & 21.88j & \\
+    & & & -21.88j
+  \end{bmatrix} \ (\text{from } \lambda\text{s})
+  \ \longrightarrow\
+  A_J = \begin{bmatrix}
+    21.87 & 0 & 0 & 0 \\
+    0 & -21.87 & 0 & 0 \\
+    0 & 0 & 0 & 21.88 \\
+    0 & 0 & -21.88 & 0
+  \end{bmatrix}
+\end{equation*}
+The real pair stays on the diagonal; only the imaginary pair ($\sigma = 0$, $\omega = 21.88$) becomes the block $\begin{bmatrix} \sigma & \omega \\ -\omega & \sigma \end{bmatrix}$.
+
+Need $B_J$, $C_J$ $\rightarrow$
+\begin{equation*}
+  B_J = M_{\text{real}}^{-1} B = M_{\text{real}}^{-1}
+  \begin{bmatrix} 0 & 0 \\ b_2 & 0 \\ 0 & 0 \\ 0 & b_4 \end{bmatrix}
+  =
+  \begin{bmatrix}
+    3.07 \times 10^{-12} & 8.86 \times 10^{-8} \\
+    -3.07 \times 10^{-12} & -8.86 \times 10^{-8} \\
+    0 & 0 \\
+    5.11 \times 10^{-3} & -1.77 \times 10^{-7}
+  \end{bmatrix}
+\end{equation*}
+
+\begin{equation*}
+  C_J = C M_{\text{real}} =
+  \begin{bmatrix} 1 & 1 & 1 & 0 \\ 28{,}827 & 28{,}827 & -3.47 \times 10^{-5} & 0 \end{bmatrix}
+\end{equation*}
+(Eigenvectors scaled with $x_1 = 1$. Rescaling the magnet-2 eigenvectors to $y_2 = 1$ and putting the oscillatory block first gives the values used in Section~\ref{sec:jcf}.)

@@ -1,0 +1,155 @@
+% !TEX root = ../main.tex
+\section{Controllability, Observability, and CCF/OCF Transformations}
+\label{app:ccf-ocf}
+\subsection*{Controllable canonical form (Luenberger)}
+% Transcribed from the partner's handwritten CCF derivation (photo, Dec 8).
+Check controllability using Luenberger:
+\begin{equation*}
+  P = [\,b_1\ \ Ab_1\ \ b_2\ \ Ab_2\,] =
+  \begin{bmatrix}
+    0 & 0.1117 & 0 & 0 \\
+    0.1117 & 0 & 0 & 0 \\
+    0 & 0 & 0 & 0.1117 \\
+    0 & 0 & 0.1117 & 0
+  \end{bmatrix}
+\end{equation*}
+Rank $n = 4$, so the system is controllable. $\mu_1 = \mu_2 = 2$; \ $\sigma_1 = 2$, \ $\sigma_2 = 4$.
+\begin{equation*}
+  P^{-1} = \frac{1}{0.1117}
+  \begin{bmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{bmatrix}
+\end{equation*}
+Let's build $T^{-1}$: let $q_1$ be row $\sigma_1 = 2$ of $P^{-1}$, and $q_2$ be row $\sigma_2 = 4$ of $P^{-1}$.
+\begin{equation*}
+  T^{-1} = \begin{bmatrix} q_1 \\ q_1A \\ q_2 \\ q_2A \end{bmatrix}
+  = \frac{1}{0.1117}
+  \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix},
+  \qquad T\,T^{-1} = I
+\end{equation*}
+\begin{equation*}
+  A_c = T^{-1}AT = A, \qquad B_c = T^{-1}B, \qquad C_c = CT
+\end{equation*}
+\begin{equation*}
+  A_c = A, \qquad
+  B_c = \begin{bmatrix} 0 & 0 \\ 1 & 0 \\ 0 & 0 \\ 0 & 1 \end{bmatrix}, \qquad
+  C_c = \begin{bmatrix} 0.1117 & 0 & 0 & 0 \\ 0 & 0 & 0.1117 & 0 \end{bmatrix}
+\end{equation*}
+
+\subsection*{Observable canonical form (full system)}
+% Transcribed from the handwritten OCF derivation (photos, Dec 8).
+OCF again, but using the full system, not reduced.
+\begin{equation*}
+  \dot{x} =
+  \begin{bmatrix} 0 & 1 & 0 & 0 \\ -P & 0 & R & 0 \\ 0 & 0 & 0 & 1 \\ R & 0 & -Q & 0 \end{bmatrix} x
+  + \begin{bmatrix} 0 & 0 \\ b_2 & 0 \\ 0 & 0 \\ 0 & b_4 \end{bmatrix} u,
+  \qquad
+  y = \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix} x
+\end{equation*}
+
+Need to calculate $O_x$, $O_{x_o}$, then $T_o = (O_x)(O_{x_o})^{-1}$.
+\begin{enumerate}[nosep]
+  \setcounter{enumi}{-1}
+  \item Check observable \checkmark
+  \item Find coefficients of the characteristic polynomial of $A$.
+  \item Form $A_o \rightarrow C_o$.
+\end{enumerate}
+$A_o = (T_o)^{-1} A T_o$; transformed system $\dot{x}_o = A_o x_o + B_o u$, \ $y = C_o x_o + D_o u$.
+\begin{equation*}
+  \text{Form } A_o = \begin{bmatrix} 0 & \cdots & 0 & -a_0 \\ & & & \vdots \\ & I_{(n-1)\times(n-1)} & & \\ & & & -a_{n-1} \end{bmatrix}
+\end{equation*}
+Need det of $A$ $\rightarrow$ $\det(sI - A) = s^4 + s^2(Q+P) + (PQ - R^2)$: \
+$\lambda^n = s^4$, \ $a_3 = 0$, \ $a_2 = (Q+P)$, \ $a_1 = 0$, \ $a_0 = (PQ - R^2)$.
+\begin{equation*}
+  A_o = \begin{bmatrix} 0 & 0 & 0 & R^2 - PQ \\ 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & -(Q+P) \\ 0 & 0 & 1 & 0 \end{bmatrix}_{4\times4},
+  \qquad
+  C_o = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}_{2\times4}
+\end{equation*}
+\begin{equation*}
+  O_x = \begin{bmatrix} C \\ CA \\ CA^2 \\ CA^3 \end{bmatrix}, \qquad
+  O_{x_o} = \begin{bmatrix} C_o \\ C_oA_o \\ C_oA_o^2 \\ C_oA_o^3 \end{bmatrix}
+\end{equation*}
+\begin{align*}
+  CA &= \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix}
+        \begin{bmatrix} 0 & 1 & 0 & 0 \\ -P & 0 & R & 0 \\ 0 & 0 & 0 & 1 \\ R & 0 & -Q & 0 \end{bmatrix}
+      = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix} \\
+  CA^2 &= (CA)A = \begin{bmatrix} -P & 0 & R & 0 \\ R & 0 & -Q & 0 \end{bmatrix} \\
+  CA^3 &= (CA^2)A = \begin{bmatrix} 0 & -P & 0 & R \\ 0 & R & 0 & -Q \end{bmatrix}
+\end{align*}
+($CA^2 = (CA)A$ means take the previous vector times $A$, and you're done.)
+\begin{equation*}
+  O_x = \begin{bmatrix}
+    1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \\
+    -P & 0 & R & 0 \\ R & 0 & -Q & 0 \\ 0 & -P & 0 & R \\ 0 & R & 0 & -Q
+  \end{bmatrix}
+\end{equation*}
+Choose the first 4 rows, since $\operatorname{rank} O_x = 4$ and 4 rows of the $8\times4$ observability matrix are linearly independent. Rows $c_1$, $c_1A$, $c_2$, $c_2A$ are independent, so it is a valid subset to use to yield a nonsingular $T_o$.
+
+\paragraph{Where does this come from?}
+$x_o = T_o^{-1}x$, \ $x = T_o x_o$ (new state vector in OCF coordinates):
+\begin{align*}
+  \dot{x}_o &= T_o^{-1}\dot{x} = T_o^{-1}(Ax + Bu) = \underbrace{T_o^{-1}AT_o}_{A_o} x_o + \underbrace{T_o^{-1}B}_{B_o} u \\
+  y &= Cx + Du = \underbrace{CT_o}_{C_o} x_o + \underbrace{D}_{D_o} u
+\end{align*}
+$T_o^{-1}$ is the transformation matrix, built from the observability matrices: $T_o^{-1} = O_{x_o}^{-1} O_x$.
+$O_{x_o}$ is the transformed observability matrix; $O_x$ is the observability matrix.
+$C_o$ (observable $C$ element) $= CT_o$ (just a verification). I can craft $C_o$ now via $O_x$ by observation.
+
+\begin{equation*}
+  C_o = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \quad \text{now compute } O_{x_o}:
+\end{equation*}
+\begin{equation*}
+  O_{x_o} = \begin{bmatrix} C_o \\ C_oA_o \end{bmatrix}
+  = \left[\begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix} \ \vdots\
+    \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}
+    \begin{bmatrix} 0 & 0 & 0 & R^2 - PQ \\ 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & -(Q+P) \\ 0 & 0 & 1 & 0 \end{bmatrix}\right]
+  = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix}
+\end{equation*}
+Now compute the inverse observability transform matrix $T_o^{-1}$:
+\begin{equation*}
+  T_o^{-1} = (O_{x_o})^{-1}(O_x)
+  = \begin{bmatrix} 0 & 0 & 1 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 1 & 0 & 0 \end{bmatrix}
+    \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}
+  = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{bmatrix}
+\end{equation*}
+
+Compute the transformed input matrix $B_o = T_o^{-1}B$:
+\begin{equation*}
+  B_o = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{bmatrix}_{4\times4}
+        \begin{bmatrix} 0 & 0 \\ b_2 & 0 \\ 0 & 0 \\ 0 & b_4 \end{bmatrix}_{4\times2}
+      = \begin{bmatrix} b_2 & 0 \\ 0 & 0 \\ 0 & b_4 \\ 0 & 0 \end{bmatrix}_{4\times2}
+\end{equation*}
+
+Check $CT_o = C_o$, where $T_o = (T_o^{-1})^{-1}$:
+\begin{equation*}
+  \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix}
+  \begin{bmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{bmatrix}
+  = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix} \quad \text{Matches \checkmark}
+\end{equation*}
+But $T_o = O_x^{-1} O_{x_o}$ also. Recall $T_o^{-1} = (O_{x_o}^{-1})(O_x)$.
+
+\paragraph{OCF.}
+Now we can compute the OCF, where $\dot{x}_o = A_o x_o + B_o u$, \ $y = C_o x_o + D_o u$. Since $T_o$ is a permutation, $A_o = T_o^{-1}AT_o$ is the block (two-output) form below; it has the same characteristic polynomial as the companion form above and gives the same $O_{x_o}$.
+\begin{equation*}
+  \dot{x}_o = \begin{bmatrix} 0 & -P & 0 & R \\ 1 & 0 & 0 & 0 \\ 0 & R & 0 & -Q \\ 0 & 0 & 1 & 0 \end{bmatrix} x_o
+  + \begin{bmatrix} b_2 & 0 \\ 0 & 0 \\ 0 & b_4 \\ 0 & 0 \end{bmatrix} u,
+  \qquad
+  y = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix} x_o, \quad D_o = 0
+\end{equation*}
+In the report, can check that $C_o(sI - A_o)^{-1}B_o$ gives the transfer matrix $G$.
+
+\subsection*{Cross-check: OCF by duality}
+% Transcribed from the partner's handwritten OCF (photo, Dec 8).
+Check observability using Luenberger:
+\begin{equation*}
+  M_o = \begin{bmatrix} c_1 \\ c_1A \\ c_2 \\ c_2A \end{bmatrix}
+  = \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}
+\end{equation*}
+Rank $n = 4$, so it's observable.
+\begin{equation*}
+  A_o = A_c^{\mathsf T}, \qquad B_o = C_c^{\mathsf T}, \qquad C_o = B_c^{\mathsf T}
+\end{equation*}
+\begin{equation*}
+  A_o = \begin{bmatrix} 0 & -478.62 & 0 & 0.0332 \\ 1 & 0 & 0 & 0 \\ 0 & 0.0332 & 0 & 478.45 \\ 0 & 0 & 1 & 0 \end{bmatrix}, \qquad
+  B_o = \begin{bmatrix} 0.1117 & 0 \\ 0 & 0 \\ 0 & 0.1117 \\ 0 & 0 \end{bmatrix}, \qquad
+  C_o = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}
+\end{equation*}
+This is the same result as the observability-matrix route above ($A_o = A^{\mathsf T} = T_o^{-1}AT_o$). Taking the transpose of the CCF is valid here because the transfer matrix is symmetric ($b_2 = b_4$, so $G_{12} = G_{21}$).

@@ -1,0 +1,114 @@
+% !TEX root = ../main.tex
+\section{Controller and Observer Design Calculations}
+\label{app:design}
+\subsection{Classical compensator}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Prefilter time-constant sweep (MATLAB output).}
+  \label{tab:prefilter-sweep}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}rrrrr@{}}
+    \toprule
+    \texttt{prefilter\_tau\_s} & \texttt{magnet1\_overshoot} & \texttt{magnet1\_settling} & \texttt{magnet2\_overshoot} & \texttt{magnet2\_settling} \\
+    \midrule
+    0    & 14.558 & 0.17481 & 15.897  & 0.099663 \\
+    0.01 & 6.0341 & 0.18541 & 9.1022  & 0.11124  \\
+    0.02 & 0      & 0.19678 & 3.5952  & 0.11991  \\
+    0.03 & 0      & 0.21062 & 0.95138 & 0.078053 \\
+    0.05 & 0      & 0.258   & 0       & 0.167    \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\subsection{State-feedback gain}
+Each magnet is designed on its decoupled two-state model (state $[\,y\;\;\dot y\,]^{\mathsf T}$)
+\begin{equation}
+  \mathbf{A}_m = \begin{bmatrix} 0 & 1 \\ -\kappa_m & 0 \end{bmatrix},\qquad
+  \mathbf{B}_m = \begin{bmatrix} 0 \\ b \end{bmatrix},\qquad
+  \mathbf{C}_m = \begin{bmatrix} 1 & 0 \end{bmatrix},
+\end{equation}
+where $\kappa_m$ is the effective stiffness ($\kappa_1 = P = 478.62$ for magnet~1,
+$\kappa_2 = Q = -478.45$ for magnet~2) and $b = b_2 = b_4 = 0.1117$.
+With $u = -\mathbf{K}\mathbf{x} + N r$ and $\mathbf{K} = [\,k_1\;\;k_2\,]$,
+\begin{equation}
+  \det\!\big(\lambda\mathbf{I} - (\mathbf{A}_m - \mathbf{B}_m\mathbf{K})\big)
+  = \lambda^2 + b k_2\,\lambda + (\kappa_m + b k_1).
+\end{equation}
+The desired polynomial, with $\zeta = 0.7$ and $\omega_n = \sqrt{P} = 21.877$~rad/s, is
+\begin{equation}
+  \lambda^2 + 2\zeta\omega_n\lambda + \omega_n^2 = \lambda^2 + 30.63\,\lambda + 478.62 .
+\end{equation}
+Matching coefficients gives
+\begin{equation}
+  k_2 = \frac{2\zeta\omega_n}{b} = 274.2, \qquad
+  k_1 = \frac{\omega_n^2 - \kappa_m}{b},
+\end{equation}
+so $\mathbf{K}_1 = [\,0\;\;274.2\,]$ for magnet~1 and $\mathbf{K}_2 = [\,8567.7\;\;274.2\,]$
+for magnet~2. Because $\omega_n^2 = P$, magnet~1 needs no added stiffness ($k_1 = 0$), only damping.
+The reference gain for zero steady-state error is
+\begin{equation}
+  N = -\big[\mathbf{C}_m(\mathbf{A}_m - \mathbf{B}_m\mathbf{K})^{-1}\mathbf{B}_m\big]^{-1}
+    = \frac{\omega_n^2}{b} = 4284.6
+\end{equation}
+for both magnets. These values agree with MATLAB's \texttt{acker} (Ackermann's formula).
+
+\subsection{Full-order observer}
+The observer
+$\dot{\hat{\mathbf{x}}} = \mathbf{A}_m\hat{\mathbf{x}} + \mathbf{B}_m u + \mathbf{L}(y - \mathbf{C}_m\hat{\mathbf{x}})$
+has estimation-error dynamics $\dot{\mathbf{e}} = (\mathbf{A}_m - \mathbf{L}\mathbf{C}_m)\mathbf{e}$.
+With $\mathbf{L} = [\,l_1\;\;l_2\,]^{\mathsf T}$,
+\begin{equation}
+  \det\!\big(\lambda\mathbf{I} - (\mathbf{A}_m - \mathbf{L}\mathbf{C}_m)\big)
+  = \lambda^2 + l_1\lambda + (\kappa_m + l_2).
+\end{equation}
+The observer poles are placed at $-35$ and $-40$ (about $2.5\times$ faster than the controller
+poles, real part $-15.3$), giving $(\lambda + 35)(\lambda + 40) = \lambda^2 + 75\lambda + 1400$. Hence
+\begin{equation}
+  l_1 = 75, \qquad l_2 = 1400 - \kappa_m,
+\end{equation}
+so $\mathbf{L}_1 = [\,75\;\;921.4\,]^{\mathsf T}$ and $\mathbf{L}_2 = [\,75\;\;1878.4\,]^{\mathsf T}$.
+These match MATLAB's \texttt{acker}$(\mathbf{A}_m^{\mathsf T}, \mathbf{C}_m^{\mathsf T}, \cdot)^{\mathsf T}$,
+using duality.
+
+\subsection{Reduced-order observer}
+Position is measured, so the state is partitioned into the measured part $x_a = y$ and the
+unmeasured velocity $x_b = \dot y$:
+\begin{equation}
+  A_{aa} = 0,\quad A_{ab} = 1,\quad A_{ba} = -\kappa_m,\quad A_{bb} = 0,\quad B_a = 0,\quad B_b = b .
+\end{equation}
+With observer gain $K_e$, the reduced-order observer is
+\begin{align}
+  \dot z &= (A_{bb} - K_e A_{ab})\,z
+            + \big[(A_{bb} - K_e A_{ab})K_e + A_{ba} - K_e A_{aa}\big]\,y
+            + (B_b - K_e B_a)\,u \notag\\
+         &= -K_e\, z - (K_e^2 + \kappa_m)\,y + b\,u, \\
+  \hat x_b &= z + K_e\, y ,
+\end{align}
+and the velocity estimation error obeys $\dot e_b = -K_e\, e_b$. Choosing $K_e = 40$ places the
+single observer pole at $-40$. One such observer per magnet estimates the two velocities
+$\dot y_1$ and $\dot y_2$.
+
+\subsection{Observer--controller transfer function}
+With $r = 0$, the full-order observer and the feedback law together form a compensator from
+$y$ to $u$:
+\begin{equation}
+  \dot{\hat{\mathbf{x}}} = (\mathbf{A}_m - \mathbf{B}_m\mathbf{K} - \mathbf{L}\mathbf{C}_m)\,\hat{\mathbf{x}} + \mathbf{L}\,y,
+  \qquad u = -\mathbf{K}\hat{\mathbf{x}} .
+\end{equation}
+Written as $u = -G_c(s)\,y$,
+\begin{equation}
+  G_c(s) = \mathbf{K}\,\big(s\mathbf{I} - \mathbf{A}_m + \mathbf{B}_m\mathbf{K} + \mathbf{L}\mathbf{C}_m\big)^{-1}\mathbf{L}.
+\end{equation}
+For the two-state model this evaluates to
+\begin{equation}
+  G_c(s) = \frac{(k_1 l_1 + k_2 l_2)\,s + (k_1 l_2 - k_2 l_1 \kappa_m)}
+                {s^2 + (l_1 + b k_2)\,s + (l_1 b k_2 + \kappa_m + b k_1 + l_2)} .
+\end{equation}
+For magnet~2 this gives
+\begin{equation}
+  G_{c,2}(s) = \frac{1.158\times 10^{6}\,(s + 22.4)}{s^2 + 105.6\,s + 4654},
+\end{equation}
+which matches MATLAB's \texttt{zpk} result. It has one zero, at $-22.4$, lying closer to the origin
+than its poles ($-52.8 \pm j43.2$), so it acts as a lead compensator. It has no integrator, which
+is why the reference gain $N$ is needed for zero steady-state error.

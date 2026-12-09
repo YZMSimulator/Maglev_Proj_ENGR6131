@@ -1,0 +1,43 @@
+% !TEX root = ../main.tex
+\section{Design Specifications}
+\label{sec:specs}
+% The project lets you choose your own specs (Task 6). State each one with a
+% number AND a one-line reason, then collect them in Table 3.1. The same specs
+% are reused for the state-feedback design (Task 10).
+The design specifications were chosen by the group and are applied to both the classical design and the state-space design, so that the two approaches can be compared on equal terms. The specifications \ref{sec:specs-transient} and \ref{sec:specs-ss} were used to design the controllers; the requirements in \ref{sec:specs-robust} and \ref{sec:specs-effort} are evaluation criteria, checked on the final designs. They are summarized in Table~\ref{tab:specs}.
+
+\subsection{Transient specifications}
+\label{sec:specs-transient}
+The closed-loop step response is required to have a percent overshoot of no more than 10\% and a 2\% settling time of no more than 0.5 s. The overshoot limit keeps the magnet from swinging too far toward the coil or the other magnet, and keeps the motion within the range where the linear model is valid. The settling time of 0.5 s gives a fast correction of disturbances while keeping the coil commands moderate: faster responses were found to require a sharp increase in control effort. For a second-order system, an overshoot of 10\% corresponds to a damping ratio of $\zeta \approx 0.59$, and a settling time of 0.5 s requires $\zeta\omega_n \geq 8$ rad/s, which gives $\omega_n \approx 13.5$ rad/s. The desired dominant closed-loop poles are therefore $s \approx -8 \pm j10.9$, with a resulting rise time of about 0.13 s.
+
+\subsection{Steady-state specifications}
+\label{sec:specs-ss}
+The magnet must reach the commanded position exactly, so the steady-state error to a step reference is required to be zero. Neither open-loop transfer function contains an integrator, so this requires either integral action (PID) or an exactly computed feedforward gain (state feedback), making the loop a type 1 system. No specification is imposed on the ramp error, because ramp references are not used in this project: the tests use step, square-wave and sinusoidal references only.
+
+\subsection{Robustness requirements}
+\label{sec:specs-robust}
+To tolerate modelling errors, actuator gain errors and small time delays, the compensated loop is required to have a phase margin of at least 60\textdegree, which is the default target of the MATLAB pidtune function, and a gain margin that leaves room for the loop gain to drop. The final loops achieve a phase margin of 69\textdegree{} on both magnets; magnet 1's gain margin is infinite, and magnet 2's is a lower limit of $-20.6$ dB, so its loop gain can drop by about 20 dB before the loop destabilizes.
+
+\subsection{Control effort constraints}
+\label{sec:specs-effort}
+The control effort was intentionally not designed for, but rather used as an observation point in the comparative analysis because the coil and amplifier current limits are not specified in the project description.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Design specifications.}
+  \label{tab:specs}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Category & Specification & Target & Rationale \\
+    \midrule
+    Transient    & Percent overshoot $M_p$   & $\leq 10\%$             & Sec.~\ref{sec:specs-transient} \\
+                 & Settling time $t_s$ (2\%) & $\leq \qty{0.5}{\second}$ & Sec.~\ref{sec:specs-transient} \\
+                 & Rise time $t_r$           & $\approx \qty{0.13}{\second}$ (resulting) & Sec.~\ref{sec:specs-transient} \\
+    Steady state & Step error $e_{ss}$       & 0                       & Sec.~\ref{sec:specs-ss} \\
+    Robustness   & Gain margin               & $\infty$ / $-20.6$ dB (lower limit) & Sec.~\ref{sec:specs-robust} \\
+                 & Phase margin              & $\geq 60^\circ$         & Sec.~\ref{sec:specs-robust} \\
+    Effort       & $\max|\dev{u}|$           & Not specified (observed) & Sec.~\ref{sec:specs-effort} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\FloatBarrier

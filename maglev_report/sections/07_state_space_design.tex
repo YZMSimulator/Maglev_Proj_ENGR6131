@@ -1,0 +1,138 @@
+% !TEX root = ../main.tex
+\section{State-Space Controller Design}
+\label{sec:ss-design}
+% Tasks 10-14.
+
+\subsection[Full state feedback design]{Full state feedback design \hfill\tasktag{10}}
+\label{sec:sf-design}
+The desired closed-loop poles were derived from the same specifications as the classical design. An overshoot of at most 10\% requires a damping ratio of $\zeta \approx 0.59$, and a 2\% settling time of at most 0.5 s requires $\zeta\omega_n \geq 8$ rad/s; these set the minimum. Within that region, both magnets were given $\zeta = 0.7$ and $\omega_n = \sqrt{P} \approx 21.9$ rad/s, the plant's own natural frequency, which places the same pair of dominant poles at $s \approx -15.3 \pm j15.6$ for both magnets, so that they respond identically. This gives 4.6\% overshoot and a 0.273 s settling time for both magnets. Since the system is controllable, all four poles can be placed freely.
+
+The gain $K \approx \left[\begin{smallmatrix} 0 & 274.2 & 0 & 0 \\ 0 & 0 & 8567.7 & 274.2 \end{smallmatrix}\right]$ was computed by pole placement, using the MATLAB acker function per magnet on the decoupled two-state models and verified on the full four-state model; the same result is obtained by hand by matching the closed-loop characteristic polynomial of each magnet to $s^2 + 30.6s + 478.6$. For magnet 2, the position gain is large and positive (8567.7), because it must overcome the negative magnetic stiffness that makes the magnet unstable. For magnet 1, the position gain is essentially zero: with $\omega_n = \sqrt{P}$, the target stiffness equals magnet 1's natural stiffness ($\omega_n = 21.9$ rad/s), so the controller only adds damping. Both magnets need the same velocity gain (274.2), which supplies all the damping, since the model has none.
+
+Reference tracking uses a feedforward gain $N = \omega_n^2/0.1117 \approx 4284.6$ for each magnet, chosen so that the closed loop has unit steady-state gain. Feedforward was preferred to integral action because it keeps the controller at the same order as the plant, leaves the designed pole locations unchanged, and avoids integrator wind-up when the coil commands are large. Its drawback is that it gives zero steady-state error only if the model is exact; the effect of parameter changes on the tracking error is examined in Section~\ref{sec:discussion}.
+
+
+\subsection[Closed-loop responses with initial conditions]{Closed-loop responses with initial conditions \hfill\tasktag{11}}
+\label{sec:sf-responses}
+% NOTE: "Figure 7/8/9" from the Google Doc are now \ref's.
+The closed-loop responses with state feedback were simulated from the same initial condition as in Task 4, $x_0 = [0.1\text{ cm}, 0, -0.1\text{ cm}, 0]$, for a 0.5 cm step (Figure~\ref{fig:sf-step}), a 0.5 cm square wave at 1 Hz (Figure~\ref{fig:sf-square}) and a 0.5 cm sine wave at 2 Hz (Figure~\ref{fig:sf-sine}). In contrast with the open-loop case, where magnet 2 ran away to about $-35$ cm within 0.3 s, both magnets now recover from their initial offsets within about 0.3 s, after which their responses are almost identical, as expected from the identical closed-loop poles.
+
+
+\begin{figure}[htbp]
+  \centering
+\begin{tikzpicture}[node distance=0.6cm and 1.0cm]
+  \node (r) {$r$};
+  \node[block, right=of r]   (N)   {$N$};
+  \node[sum,   right=of N]   (sum) {};
+  \node[block, right=1.3cm of sum] (P) {Plant\\[2pt]$\dot{x} = Ax + Bu$};
+  \coordinate[right=0.9cm of P] (xb);
+  \node[block, right=0.9cm of xb] (Cm) {$C$};
+  \node[right=0.8cm of Cm] (y) {$y$};
+  \node[block, below=1.1cm of P] (K) {$K$};
+
+  \draw[->] (r) -- (N);
+  \draw[->] (N) -- node[pos=0.8, above] {$+$} (sum);
+  \draw[->] (sum) -- node[above] {$u$} (P);
+  \draw (P) -- node[above] {$x$} (xb);
+  \draw[->] (xb) -- (Cm);
+  \draw[->] (Cm) -- (y);
+  \node[dot] at (xb) {};
+  \draw[->] (xb) |- (K.east);
+  \draw[->] (K.west) -| node[pos=0.92, right] {$-$} (sum.south);
+\end{tikzpicture}
+  \caption{State-feedback closed loop with reference gain $N$.}
+  \label{fig:bd-sf}
+\end{figure}
+
+\plotfig[0.6\linewidth]{fig_t11_12_step.pdf}{Closed-loop step response (state feedback, $x_0$): position (top) and coil effort (bottom).}{fig:sf-step}
+
+For the step reference, magnet 1 reaches a peak of 0.518 cm (3.7\% overshoot) and settles at 0.263 s, and magnet 2 reaches 0.528 cm (5.5\% overshoot) and settles at 0.282 s, both with zero steady-state error, which meets the specifications of Section~\ref{sec:specs} with margin. The square wave is tracked well: on each edge, the response shows a small overshoot or undershoot and settles at the new level before the next edge, 0.5 s later. The sine wave is followed with a slightly reduced amplitude of 0.478 cm (an amplitude ratio of about 0.96) and a lag of about 70 ms, or roughly $50^\circ$. This lag is expected, since the 2 Hz test frequency (12.6 rad/s) is below but not far from the closed-loop bandwidth of about 3.5 Hz (22 rad/s): references much slower than this would be tracked more accurately.
+
+\subsection[Control input signals and comparison]{Control input signals and comparison \hfill\tasktag{12}}
+\label{sec:sf-effort}
+% NOTE: the text puts the coil commands in the lower panels of the 7.2
+% figures, so the separate sf_effort.pdf placeholder was removed.
+The coil commands are shown in the lower panels of Figures~\ref{fig:sf-step} to~\ref{fig:sf-sine}. For the 0.5 cm step, both commands settle at about $\pm 2140$, which is exactly the extra force needed to hold each magnet 0.5 cm from its operating point ($478.6 \times 0.5 / 0.1117 \approx 2142$): positive for magnet 1, which must be pushed further up, and negative for magnet 2, whose attraction must be reduced. The largest deviation is about $0.34\,u_0$ (about 3000), on coil 2, during the initial transient. For the square wave, the commands jump at each edge, because the reference enters directly through the feedforward gain $N$; the largest value, about $0.49\,u_0$ (about 4300) on coil 2, occurs at these edges. For the sine wave, coil 2 needs about twice the amplitude of coil 1 (about $0.31\,u_0$ against $0.16\,u_0$, or about 2700 against 1400): at this frequency, the natural restoring stiffness of magnet 1 helps it follow the reference, while coil 2 must overcome both the inertia of magnet 2 and its negative magnetic stiffness.
+
+\subsection[Full-order and reduced-order observers]{Full-order and reduced-order observers \hfill\tasktag{13}}
+\label{sec:observers}
+The full-order observer is
+\begin{equation}
+  \dot{\hat{\vx}} = \mA\hat{\vx} + \mB\vu + \mL(\vy - \mC\hat{\vx})
+  \label{eq:full-observer}
+\end{equation}
+
+\paragraph{Pole choice}
+Adhering to the rule of thumb to set observer poles at 2-4x of controller, we selected observer poles at $-35$ and $-40$, which is about 2.3--2.6$\times$ faster than the controller poles having real part $-15.3$. The estimate settles (about 0.15 s) before the controller relies on it.
+
+\paragraph{Gains, by coefficient matching (per magnet)}
+Magnet $A_m = \begin{bmatrix} 0 & 1 \\ -s & 0 \end{bmatrix}$ and $C = [\,1\ \ 0\,]$, where $s$ is the stiffness: $P$ for magnet 1, $Q$ for magnet 2.
+\begin{equation*}
+  A - LC = \begin{bmatrix} -l_1 & 1 \\ -s - l_2 & 0 \end{bmatrix}
+  \ \Rightarrow\
+  \det\big(\lambda I - (A - LC)\big) = \lambda^2 + l_1\lambda + (l_2 + s).
+\end{equation*}
+Match to $(\lambda + 35)(\lambda + 40) = \lambda^2 + 75\lambda + 1400$:
+
+\begin{center}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+     & $l_1$ & $l_2 = 1400 - s$ \\
+    \midrule
+    Magnet 1 ($s = P = 478.62$) & 75 & 921.4 \\
+    Magnet 2 ($s = Q = -478.45$) & 75 & 1878.4 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+Note that magnet 2 needs the larger $l_2$: the observer has to work harder to track the unstable mode.
+
+\begin{figure}[htbp]
+  \centering
+\begin{tikzpicture}[node distance=0.6cm and 1.0cm]
+  \node (r) {$r$};
+  \node[block, right=of r]   (N)   {$N$};
+  \node[sum,   right=of N]   (sum) {};
+  \node[block, right=1.8cm of sum] (P) {Plant\\[2pt]$\dot{x} = Ax + Bu$\\[2pt]$y = Cx$};
+  \coordinate[right=1.0cm of P] (yb);
+  \node[right=0.7cm of yb] (y) {$y$};
+  \node[block, below=1.6cm of P] (Obs) {Observer\\[2pt](full- or reduced-order)};
+  \node[block] (K) at (sum |- Obs) {$K$};
+  \coordinate (ub) at ($(sum.east)!0.45!(P.west)$);
+  \coordinate (uin) at ($(Obs.north west)!0.2!(Obs.north east)$);
+
+  \draw[->] (r) -- (N);
+  \draw[->] (N) -- node[pos=0.8, above] {$+$} (sum);
+  \draw[->] (sum) -- node[pos=0.75, above] {$u$} (P);
+  \draw (P) -- (yb);
+  \draw[->] (yb) -- (y);
+  \node[dot] at (ub) {};
+  \node[dot] at (yb) {};
+  \draw[->] (ub) -- node[pos=0.5, left] {$u$} ($(ub |- uin) + (0,0.6)$) -| (uin);
+  \draw[->] (yb) |- node[pos=0.25, right] {$y$} (Obs.east);
+  \draw[->] (Obs.west) -- node[above] {$\hat{x}$} (K.east);
+  \draw[->] (K.north) -- node[pos=0.85, right] {$-$} (sum.south);
+
+  \node[draw, dashed, inner sep=0.35cm, fit=(K)(Obs),
+        label={[font=\small]below:Equivalent compensator $G_c(s)$ (Task 14)}] {};
+\end{tikzpicture}
+  \caption{Observer-based controller (full- or reduced-order observer); the dashed box is the equivalent compensator $G_c(s)$ of Task 14.}
+  \label{fig:bd-obs}
+\end{figure}
+
+\paragraph{Reduced-order observer}
+Measured: both positions, $y_1$ and $y_2$. Estimated: only the two velocities, $\dot{y}_1$ and $\dot{y}_2$. That gives one observer state per magnet, so two in total instead of four.
+Per magnet (notes \S14.4, p.~104~\cite{engr6131notes}; partition $x = [\,\text{position};\ \text{velocity}\,]$):
+\begin{equation*}
+  \dot{z} = -K_e\, z + (-K_e^2 - s)\, y + b\, u, \qquad \text{with velocity estimate } \hat{v} = z + K_e\, y.
+\end{equation*}
+The velocity error decays as $e^{-K_e t}$. With $K_e = 40$, its single pole is at $-40$.
+\plotfig[0.8\linewidth]{fig_t13_step.pdf}{Step response with full-order and reduced-order observers: positions (top) and velocity estimate errors (bottom).}{fig:obs-step}
+
+\subsection[Observer-controller transfer function]{Observer--controller transfer function \hfill\tasktag{14}}
+\label{sec:obs-controller-tf}
+With $r = 0$, the full-order observer and the feedback law together form a compensator from $y$ to $u$, $u = -G_c(s)\,y$ with $G_c(s) = \mK(s\mI - \mA_m + \mB_m\mK + \mL\mC_m)^{-1}\mL$ (derivation in Appendix~\ref{app:design}). For magnet~2 this gives
+\begin{equation}
+  G_{c,2}(s) = \frac{1.158\times 10^{6}\,(s + 22.4)}{s^2 + 105.6\,s + 4654},
+\end{equation}
+which matches MATLAB's \texttt{zpk} result. It has one zero, at $-22.4$, lying closer to the origin than its poles ($-52.8 \pm j43.2$), so it acts as a lead compensator. It has no integrator, which is why the reference gain $N$ is needed for zero steady-state error.
+\FloatBarrier
